@@ -205,7 +205,7 @@ class LargeOpenDefense:
     _OWN = ('inner', 'table', 'enabled', 'mode', 'z', 'min_n', 'margin', 'only_unlearned', 'contexts',
             'opener_class', 'overrides', 'spots', 'last_spot')
 
-    def __init__(self, inner, table=None, enabled=True, mode='gated', z=1.0, min_n=30, margin=0.0,
+    def __init__(self, inner, table=None, enabled=True, mode='gated', z=2.0, min_n=30, margin=0.0,
                  only_unlearned=True, contexts=None, opener_class=None):
         for k, v in dict(inner=inner, table=table, enabled=enabled and table is not None, mode=mode, z=z,
                          min_n=min_n, margin=margin, only_unlearned=only_unlearned,
