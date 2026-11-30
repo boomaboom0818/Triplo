@@ -148,6 +148,7 @@ def main():
                     secondary='All fields equally weighted, historical live mix .04/.48/.40/.08, large absolute outcomes and capped +/-50 BB.',
                     policy='Frozen full combination vs exact live v8-fast settings at 250 BB; no tuning, no significance-based stopping, no live changes.',
                     retry='Up to two retries for infrastructure failures; persistent failures abort further work. Resource-interrupted shards retry unchanged.',
+                    memory_policy='Full peak/startup reservation for the first 10 seconds; then reserve 15% of observed RSS for growth, retaining the 2.5 GiB floor and 1.5 GiB emergency retirement threshold.',
                     preliminary_confirmation='Earlier fixed 65536-deal stage is retained separately; no selection-stage outcomes enter primary result.',
                     hashes={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
     if (out / 'protocol.json').exists():
@@ -246,7 +247,13 @@ def main():
                 log('memory_retirement', round=key[0], field=FIELDS[key[1]])
             while queue and len(active) < args.workers and not stopped.is_set() and time.time() < deadline - 40:
                 reservation = max(350 * 1024 ** 2, peak_rss * 1.15)
-                startup_reservations = sum(max(0, reservation - resources.rss(v['process'])) for v in active.values())
+                startup_reservations = 0
+                for record in active.values():
+                    rss = resources.rss(record['process'])
+                    # Mature workers have an observed footprint. Reserving every
+                    # process's all-time peak indefinitely strands usable RAM.
+                    startup_reservations += (max(0, reservation-rss)
+                                             if time.time()-record['started'] < 10 else .15*rss)
                 if resources.available() - startup_reservations < 2.5 * GIB + reservation:
                     break
                 r, f, attempt = heapq.heappop(queue)
