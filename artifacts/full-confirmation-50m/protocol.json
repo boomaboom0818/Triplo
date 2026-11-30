@@ -1,0 +1,36 @@
+{
+  "schema": "triplo-budget-confirmation-v1",
+  "supervisor_pid": 11916,
+  "start_utc": "2026-11-30T19:37:07.588126+00:00",
+  "budget_start_utc": "2026-11-30T19:27:01Z",
+  "deadline_utc": "2026-11-30T20:17:01Z",
+  "workers": 30,
+  "shard_size": 2048,
+  "max_rounds": 8192,
+  "fields": [
+    "fish5",
+    "fish4_reg1",
+    "fish3_reg2",
+    "fish2_reg3"
+  ],
+  "arms": [
+    "v8",
+    "all"
+  ],
+  "seed_formula": "1100000000 + field_index*100000000 + round_index*shard_size",
+  "selection": "Largest contiguous prefix of rounds with all four field shards complete; no partial rounds in primary analysis.",
+  "primary": "Fresh-only, equal weights across fish4_reg1/fish3_reg2/fish2_reg3, paired stratified 95% normal interval; one frozen candidate.",
+  "secondary": "All fields equally weighted, historical live mix .04/.48/.40/.08, large absolute outcomes and capped +/-50 BB.",
+  "policy": "Frozen full combination vs exact live v8-fast settings at 250 BB; no tuning, no significance-based stopping, no live changes.",
+  "retry": "Up to two retries for infrastructure failures; persistent failures abort further work. Resource-interrupted shards retry unchanged.",
+  "memory_policy": "Full peak/startup reservation for the first 10 seconds; then reserve 15% of observed RSS for growth, retaining the 2.5 GiB floor and 1.5 GiB emergency retirement threshold.",
+  "preliminary_confirmation": "Earlier fixed 65536-deal stage is retained separately; no selection-stage outcomes enter primary result.",
+  "hashes": {
+    "runs\\full-confirmation-50m\\playable-v64.json": "dc25f70b5e1da3ca348fb19418d161635f3125191cc546d88723b54b4b4ec8b5",
+    "artifacts\\opponent-ranges\\book-sim.json": "172de5f8327e0a23402e207aa2d33e8e458d9a388bb3904f55352e67c60f9e68",
+    "artifacts\\large-open\\table-train-001.json": "0ebb91ac40cfefa588514dace027cd5c57aa640866b03f3fc7cdf8a63604d3ad",
+    "runs\\full-confirmation-50m\\measured-profiles.json": "599dab7755c6056e6fd3bbb60b094a7ba849430dfdd112ee490e36277675ff7c",
+    "scripts\\range_profile_benchmark.py": "7eaa0885d7fb214badd7e7c9d1bc3c78345b9b3c2100a0a18c141ec5cf2ec654"
+  },
+  "resumed_utc": "2026-11-30T19:58:54.355690+00:00"
+}

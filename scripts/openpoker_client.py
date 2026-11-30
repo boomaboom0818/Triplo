@@ -121,7 +121,12 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
             policy.fallback.last = None
         from poker.equity_policy import GuardedEquityPolicy
         profiles = opponent_profiles(policy.fallback, seats, pad, position)
-        fish_before = getattr(policy, 'overrides', 0)
+        from poker.fish_preflop import FishPreflop
+        from poker.large_open import LargeOpenDefense
+        fish_policy = policy_layer(policy, FishPreflop)
+        large_policy = policy_layer(policy, LargeOpenDefense)
+        fish_before = getattr(fish_policy, 'overrides', 0)
+        large_before = getattr(large_policy, 'overrides', 0)
         if isinstance(policy.fallback, GuardedEquityPolicy) and history_complete is not True:
             observation = replace(observation, history=())
         if isinstance(core_policy(policy), history_cfr.HistoryPolicy):
@@ -129,7 +134,9 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
         else:
             action = stack_press.act(policy, observation, press)
         covered = getattr(policy, 'covered', 0) > before
-        if getattr(policy, 'overrides', 0) > fish_before:
+        if getattr(large_policy, 'overrides', 0) > large_before:
+            source = 'large_open_policy'
+        elif getattr(fish_policy, 'overrides', 0) > fish_before:
             source = 'fish_preflop'
         elif getattr(policy, 'safeguards', 0) > safeguards_before:
             source = 'poker_safeguard'
@@ -196,6 +203,9 @@ def opponent_profiles(fallback, seats, pad, position):
     lookup = getattr(fallback, 'fish_lookup', None)
     if lookup is not None:
         fallback.fish_seats = {p for p, name in names.items() if lookup(name)}
+    range_model = getattr(fallback, 'RANGE_MODEL', None)
+    if hasattr(range_model, 'bind'):
+        range_model.bind(names)
     stats = getattr(fallback, 'opponent_stats', None)
     if stats is None:
         return None
@@ -204,8 +214,23 @@ def opponent_profiles(fallback, seats, pad, position):
 
 
 def core_policy(policy):
-    """The learned policy under an optional wrapper such as the --fish-exploit preflop layer."""
-    return getattr(policy, 'inner', policy)
+    """The learned policy under any nested experimental or fish-exploit wrappers."""
+    seen = set()
+    while hasattr(policy, 'inner') and id(policy) not in seen:
+        seen.add(id(policy))
+        policy = policy.inner
+    return policy
+
+
+def policy_layer(policy, kind):
+    """Find a specific wrapper without confusing its counters with other layers."""
+    seen = set()
+    while policy is not None and id(policy) not in seen:
+        if isinstance(policy, kind):
+            return policy
+        seen.add(id(policy))
+        policy = getattr(policy, 'inner', None)
+    return None
 
 
 def active_game(key):
@@ -564,6 +589,12 @@ def main():
                              'saved after each hand); enables value sizing for opponents with enough data')
     parser.add_argument('--opponent-min-faced', type=int, default=20,
                         help='faced postflop bets needed before an opponent gets a measured calling profile')
+    parser.add_argument('--opponent-ranges', type=Path,
+                        help='experimental frozen public-observation range profile book; off by default')
+    parser.add_argument('--postflop-guards', action='store_true',
+                        help='experimental narrow postflop guards; off by default')
+    parser.add_argument('--large-open-table', type=Path,
+                        help='experimental learned 3-4 BB open defense table; off by default')
     parser.add_argument('--max-minutes', type=float, help='stop after the first completed hand past this many minutes')
     parser.add_argument('--stop-on-season-end', action='store_true',
                         help='exit when the current season ends instead of joining the next one')
@@ -688,11 +719,37 @@ def main():
         stats = policy.fallback.opponent_stats
         LOG.info('Opponent stats: %d players, %d with >= %d faced postflop bets', len(stats.players),
                  sum(stats.faced(n) >= stats.min_faced for n in stats.players), stats.min_faced)
+    if args.opponent_ranges is not None:
+        if args.fallback not in (VERSION_V3, VERSION_V4, VERSION_V5):
+            parser.error('--opponent-ranges requires a guarded v3-v5 fallback')
+        from poker.opponent_ranges import RangeProfileBook, ProfileRangeModel, attach
+        try:
+            book = RangeProfileBook.load(args.opponent_ranges)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(f'cannot load opponent range profiles: {exc}')
+        attach(policy.fallback, ProfileRangeModel(book.profile_for, shrink=book.shrink))
+        LOG.info('Experimental opponent ranges: %d frozen profiles loaded', len(book.profiles))
     if args.fish_exploit:
         from poker.fish_preflop import FishPreflop
         policy = FishPreflop(policy, steal=False)
         LOG.info('Fish Exploit: ON (leaderboard-weak seats: isolate opens, value sizing %s, re-raise %s)',
                  FISH_EXPLOIT['fish_size'], FISH_EXPLOIT['fish_raise'])
+    if args.postflop_guards:
+        if args.fallback != VERSION_V5:
+            parser.error('--postflop-guards requires the guarded v5 fallback')
+        from poker.postflop_guards import PostflopGuardPolicy, RECOMMENDED_GUARD_CONFIG
+        policy = PostflopGuardPolicy(policy, config=RECOMMENDED_GUARD_CONFIG)
+        LOG.info('Experimental postflop guards: ON')
+    if args.large_open_table is not None:
+        if not args.no_learned_postflop or args.fallback != VERSION_V5:
+            parser.error('--large-open-table requires guarded v5 with --no-learned-postflop')
+        from poker.large_open import LargeOpenDefense, LargeOpenTable
+        try:
+            table = LargeOpenTable.load(args.large_open_table)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(f'cannot load large-open table: {exc}')
+        policy = LargeOpenDefense(policy, table, z=2.0)
+        LOG.info('Experimental large-open defense: ON (training z gate 2.0)')
     try:
         asyncio.run(run(args, policy, key))
     except KeyboardInterrupt:

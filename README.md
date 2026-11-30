@@ -1,12 +1,15 @@
 # Triplo multiplayer poker
 
-Bot-first six-max no-limit Hold'em research and training pipeline. Development is
-on `develop`; `main` retains the repository initialization. The bot and future
-human model share one codebase. No competitive-strength claim has been established.
+Bot-first six-max no-limit Hold'em research and training pipeline. Triplo v9
+combines opponent-specific ranges, trained larger-open defense and targeted
+postflop guards on the v8-fast checkpoint. It has a confirmed simulated gain
+over v8-fast; incremental live profitability is still being evaluated. The bot
+and future human model share one codebase.
 
 ## Install and test
 
-Python 3.11+ on Linux (writer locks use `fcntl`):
+Python 3.11+. The live OpenPoker client and new comparison tools support Windows;
+some older training tools and tests require Linux (`fcntl`, `fork`, `resource`):
 
 ```sh
 uv venv .venv
@@ -111,7 +114,30 @@ zero-sum equilibrium guarantees. No heads-up metric establishes multiplayer stre
 
 ## Deployment setups
 
-**Frontier setup: Triplo v8-fast** (live trial since 2026-11-24). This is what runs live on OpenPoker (requires the `openpoker` and `river-solver` extras):
+**Current release: Triplo v9** (2026-11-30). Enable all three additions on the
+v8-fast configuration below by adding:
+
+```sh
+  --opponent-ranges runs/live-ranges/book.json --postflop-guards \
+  --large-open-table artifacts/large-open/table-train-001.json
+```
+
+The range book must contain actual opponent names fitted from public live logs;
+the simulated style book is only for benchmarks. These switches are opt-in so
+the underlying v8 configuration remains available for rollback. v9 retains
+the original 2,001,520-iteration checkpoint; it is a combined policy release.
+
+Fresh paired simulation against exact v8-fast settings found **+5.56 BB/100
+[95% interval +4.11, +7.01]** on **1,443,840** deals across the three primary
+mixed fields. There were **1,925,120** balanced pairs overall; each field was
+positive. The primary interval is 91.6% narrower than the earlier selected
+trial, whose outcomes were not pooled. This measures simulated performance,
+not incremental live profit or superiority over every two-feature combination.
+See [the confirmation results](docs/FULL-CONFIRMATION-RESULTS.md) and
+[v9 deployment, profiles and rollback](docs/TRIPLO-V9.md).
+
+**Rollback baseline: Triplo v8-fast** (live trial began 2026-11-24). Requires the
+`openpoker` and `river-solver` extras, and `OPEN_POKER_API_KEY` in the environment:
 
 ```sh
 python -m scripts.openpoker_client --checkpoint runs/bot/pressure-fresh-001/base-guard.json \
@@ -183,7 +209,7 @@ and `--avoid-strong`).
 
 | Setup | Checkpoint | Fallback & key flags | Good for | Watch out for |
 |---|---|---|---|---|
-| **Triplo v7-fast** (frontier, current live default; released as "v7") | `runs/bot/pressure-fresh-001/base-guard.json` | v6-fast + `--turn-defend` | Same fields as v6-fast, plus regulars that bet into Triplo's checks (live v6 folded 79% to heads-up turn stabs). Plays like v6-fast in simulation: duplicate head-to-head vs v6-fast −0.3 [−1.5, +0.8] BB/100 (32,768 deals), and on 16,384 fresh deals per field +1.3 [−1.0, +3.6] vs a Doppio-style turn-stab field and within ±0.4 elsewhere; a first 4,096-deal screen showed +8.2 [+2.9, +13.6] that did not hold up at size (`docs/TRIPLO-V7.md`). | Changes only heads-up turn calls facing a probe, so the gain is small outside stab-heavy tables. Not yet confirmed live. Drop `--turn-defend` to roll back to v6-fast. |
+| **Triplo v7-fast** (historical release) | `runs/bot/pressure-fresh-001/base-guard.json` | v6-fast + `--turn-defend` | Same fields as v6-fast, plus regulars that bet into Triplo's checks (live v6 folded 79% to heads-up turn stabs). Plays like v6-fast in simulation: duplicate head-to-head vs v6-fast −0.3 [−1.5, +0.8] BB/100 (32,768 deals), and on 16,384 fresh deals per field +1.3 [−1.0, +3.6] vs a Doppio-style turn-stab field and within ±0.4 elsewhere; a first 4,096-deal screen showed +8.2 [+2.9, +13.6] that did not hold up at size (`docs/TRIPLO-V7.md`). | Changes only heads-up turn calls facing a probe, so the gain is small outside stab-heavy tables. Not yet confirmed live. Drop `--turn-defend` to roll back to v6-fast. |
 | **Triplo v6-fast** (previous frontier; was "v6") | `runs/bot/pressure-fresh-001/base-guard.json` | `equity-guarded-v5` + `--buy-in 5000 --stack-press --deep-value --no-learned-postflop --river-solver --defend-3bet --flop-peel` + `--opponent-stats` | Mixed OpenPoker tables with both calling-station presets and HUD-driven regulars. Closes v5-fast's fold-to-3bet (~89% → ~55–65%) and flop fold-to-cbet (49% → 34%) leaks while keeping 250 BB preset extraction. In 4,096-deal paired screens over v5-fast: +29.3 [+5.3, +53.2] BB/100 in `real_mix`, +40.0 [+13.3, +66.7] in `pressure`, +7.9 [+1.9, +13.9] head-to-head vs v5-fast, confirmed at +3.8 [+1.9, +5.7] on 32,768 fresh deals (`docs/TRIPLO-V6.md`). | Moves some flop folds to the turn (a double-barreling shark can still test turn folds); carries v5-fast's unequal-stack drag vs v4 (−8.5 [−15.3, −1.8] in crossplay). Drop `--defend-3bet --flop-peel` to roll back to v5-fast. |
 | **Triplo v7-tight** (conservative v7) | `runs/bot/pressure-fresh-001/base-guard.json` | v6-tight + `--turn-defend` (`equity-guarded-v5` + `--buy-in 1000 --river-solver --defend-3bet --flop-peel --turn-defend` + `--opponent-stats`) | Tougher or shorter-stacked tables, with v6-tight's lower variance and v7's turn-stab defense. Plays like v6-tight in simulation: duplicate head-to-head vs v6-tight +0.2 [−0.2, +0.6] BB/100 (32,768 deals), within ±0.7 in every scripted field; beats v7-fast head-to-head by 4.5 [2.3, 6.7] at unequal stacks, as v6-tight beat v6-fast (`docs/TRIPLO-V7.md`). | Not yet tested live. Drop `--turn-defend` to roll back to v6-tight. |
 | **Triplo v6-tight** (conservative v6) | `runs/bot/pressure-fresh-001/base-guard.json` | `equity-guarded-v5` + `--buy-in 1000 --river-solver --defend-3bet --flop-peel` + `--opponent-stats` | Tougher or shorter-stacked tables where you want v6's 3-bet defense and flop peel with v5's lower variance: 50 BB buy-in, learned postflop play, no Stack Press or Deep Value. Duplicate head-to-head (8,192 deals per cell): +5.0 [+1.3, +8.8] BB/100 vs v5 with measured profiles at unequal stacks, +8.1 [+4.4, +11.9] vs v6-fast cold at unequal stacks, and not significantly behind v5 or v6-fast in any cell (`docs/TRIPLO-V6.md`). | Not yet tested live, and the head-to-head ran at 250 BB, not its 50 BB buy-in. Like v5, the 50 BB buy-in caps chip rate on caller-heavy tables. Drop `--defend-3bet --flop-peel` to roll back to v5. |
@@ -208,16 +234,10 @@ showdowns with `scripts.range_sim_lines` and `scripts.range_fit`; `scripts.range
 compares real holdings by line with the model. `scripts.h2h_live` replays the same deals
 with a candidate in one seat against the deployed setup.
 
-Choosing quickly: by default run **Triplo v7-fast** (the frontier command above, with
-`--opponent-stats` and `--avoid-strong leave --strong-bb100 220 --min-weak 2 --max-strong 1`);
-drop `--turn-defend` for **v6-fast**; for lower variance run **Triplo v7-tight** (its command above), or drop `--turn-defend` from it for **v6-tight**; from v6-fast, to roll back its 3-bet defense and flop peel, drop `--defend-3bet --flop-peel` (**v5-fast**);
-for lower variance on tougher tables, run **Triplo v6-tight** (drop `--stack-press --deep-value
---no-learned-postflop` and buy in at `--buy-in 1000`), or drop `--defend-3bet --flop-peel` from it
-for plain **v5**; without the `river-solver` extra, use
-`--fallback equity-guarded-v4` (**v4**) or earlier `v3`/`v2`/`v1` fallbacks; on a pure
-trained-bot table where Guarded underperforms, fall back to **Classic**. Startup logs confirm
-each active switch (`Stack Press`, `Deep Value`, `River Solver`, `Defend 3-Bet`, `Flop Peel`,
-and `learned_postflop`).
+Choosing quickly: run **Triplo v9** with the v8-fast baseline command and all
+three v9 flags above. Omit those three flags to roll back to **v8-fast**.
+For historical and conservative configurations, see the versioned guides above.
+Startup logs identify each active switch and the loaded checkpoint hash.
 
 Evidence and limits: these figures come from simulated tables (`runs/bot/deploy-combo-001`
 for model/guard/fallback combinations, `runs/bot/selfplay-ab-001` for Stack Press,

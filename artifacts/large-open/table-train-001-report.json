@@ -1,0 +1,671 @@
+{
+ "stats": {
+  "hands": 104962,
+  "spots": 19411,
+  "ctx:3.5|ip|reg|0": 2287,
+  "samples": 70116,
+  "ctx:3|sb|fish_iso|0": 979,
+  "ctx:3|sb|reg|0": 340,
+  "ctx:3|bb|fish_iso|0": 1280,
+  "ctx:3|ip|fish|0": 2543,
+  "ctx:3.5|ip|reg|1": 362,
+  "ctx:4|ip|reg|0": 1442,
+  "ctx:3|ip|fish_iso|0": 1059,
+  "ctx:3.5|bb|reg|0": 789,
+  "ctx:3|ip|reg|0": 647,
+  "ctx:4|sb|reg|0": 582,
+  "learned_row": 1882,
+  "ctx:3.5|sb|reg|1": 450,
+  "ctx:3|sb|fish|0": 571,
+  "ctx:3|sb|fish_iso|1": 318,
+  "ctx:4|bb|reg|0": 461,
+  "ctx:3.5|bb|reg|1": 632,
+  "ctx:4|sb|reg|1": 263,
+  "ctx:3.5|sb|reg|0": 892,
+  "ctx:4|ip|reg|1": 215,
+  "ctx:3|bb|reg|0": 281,
+  "ctx:3|sb|reg|1": 138,
+  "ctx:4|bb|reg|1": 388,
+  "ctx:3|sb|fish|1": 405,
+  "ctx:3|bb|reg|1": 18,
+  "ctx:3|bb|fish_iso|1": 88,
+  "ctx:3|bb|fish|1": 49,
+  "ctx:3|ip|fish|1": 26,
+  "ctx:3|ip|fish_iso|1": 12,
+  "ctx:3|ip|reg|1": 12
+ },
+ "z": 1.0,
+ "min_n": 30,
+ "contexts": {
+  "3.5|bb|reg|0": {
+   "samples": 3156,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 549,
+    "fold": 2498,
+    "other": 109
+   },
+   "changed_buckets": 11,
+   "changed_samples": 1257,
+   "in_sample_gain_bb_per_spot": 2.584,
+   "changes": {
+    "o2->raise": 116,
+    "o5->call": 123,
+    "p2->call": 106,
+    "p3->call": 110,
+    "p4->call": 107,
+    "p5->call": 118,
+    "s0->raise": 122,
+    "s2->call": 113,
+    "s4->raise": 118,
+    "s5->call": 112,
+    "s7->raise": 112
+   }
+  },
+  "3.5|bb|reg|1": {
+   "samples": 2528,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 448,
+    "fold": 1989,
+    "other": 91
+   },
+   "changed_buckets": 13,
+   "changed_samples": 1174,
+   "in_sample_gain_bb_per_spot": 5.063,
+   "changes": {
+    "o0->raise": 89,
+    "o11->call": 96,
+    "o2->call": 92,
+    "o3->call": 80,
+    "o5->call": 99,
+    "p0->raise": 95,
+    "p2->call": 80,
+    "p3->call": 79,
+    "p4->call": 95,
+    "p5->call": 92,
+    "s4->call": 96,
+    "s7->call": 92,
+    "s9->call": 89
+   }
+  },
+  "3.5|ip|reg|0": {
+   "samples": 9148,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 1605,
+    "fold": 7203,
+    "other": 340
+   },
+   "changed_buckets": 18,
+   "changed_samples": 5884,
+   "in_sample_gain_bb_per_spot": 3.355,
+   "changes": {
+    "o10->call": 346,
+    "o2->call": 326,
+    "o3->call": 332,
+    "o4->call": 348,
+    "o8->call": 338,
+    "o9->call": 322,
+    "p0->call": 325,
+    "p2->call": 313,
+    "p3->call": 296,
+    "p4->call": 305,
+    "p5->call": 330,
+    "s10->raise": 326,
+    "s11->call": 305,
+    "s2->call": 337,
+    "s3->raise": 326,
+    "s4->call": 343,
+    "s5->call": 331,
+    "s7->call": 335
+   }
+  },
+  "3.5|ip|reg|1": {
+   "samples": 1448,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 261,
+    "fold": 1128,
+    "other": 59
+   },
+   "changed_buckets": 12,
+   "changed_samples": 626,
+   "in_sample_gain_bb_per_spot": 4.838,
+   "changes": {
+    "o11->call": 50,
+    "o2->call": 46,
+    "o3->raise": 50,
+    "o4->call": 57,
+    "o5->call": 58,
+    "o9->call": 59,
+    "p0->call": 57,
+    "p2->call": 52,
+    "p5->call": 52,
+    "s2->call": 47,
+    "s4->call": 48,
+    "s8->call": 50
+   }
+  },
+  "3.5|sb|reg|0": {
+   "samples": 3568,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 637,
+    "fold": 2787,
+    "other": 144
+   },
+   "changed_buckets": 13,
+   "changed_samples": 1625,
+   "in_sample_gain_bb_per_spot": 2.885,
+   "changes": {
+    "o1->raise": 126,
+    "o11->raise": 127,
+    "o2->raise": 118,
+    "o3->call": 128,
+    "p0->raise": 134,
+    "p3->call": 138,
+    "p4->call": 128,
+    "p5->call": 125,
+    "s0->call": 127,
+    "s2->call": 118,
+    "s3->raise": 110,
+    "s5->call": 128,
+    "s9->call": 118
+   }
+  },
+  "3.5|sb|reg|1": {
+   "samples": 1800,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 297,
+    "fold": 1436,
+    "other": 67
+   },
+   "changed_buckets": 15,
+   "changed_samples": 955,
+   "in_sample_gain_bb_per_spot": 5.769,
+   "changes": {
+    "o11->call": 62,
+    "o3->call": 71,
+    "o4->call": 60,
+    "o5->call": 75,
+    "o8->call": 64,
+    "p0->raise": 59,
+    "p2->call": 57,
+    "p3->call": 54,
+    "p5->raise": 64,
+    "s10->call": 64,
+    "s11->call": 64,
+    "s4->raise": 71,
+    "s5->call": 66,
+    "s7->call": 51,
+    "s9->call": 73
+   }
+  },
+  "3|bb|fish_iso|0": {
+   "samples": 5120,
+   "buckets": 28,
+   "v8_actions": {
+    "raise": 2167,
+    "fold": 1483,
+    "call": 1470
+   },
+   "changed_buckets": 7,
+   "changed_samples": 1298,
+   "in_sample_gain_bb_per_spot": 0.789,
+   "changes": {
+    "o2->call": 183,
+    "o8->call": 185,
+    "s10->call": 193,
+    "s11->call": 176,
+    "s2->call": 178,
+    "s8->call": 204,
+    "s9->call": 179
+   }
+  },
+  "3|bb|fish_iso|1": {
+   "samples": 352,
+   "buckets": 28,
+   "v8_actions": {
+    "other": 107,
+    "raise": 36,
+    "fold": 107,
+    "call": 102
+   },
+   "changed_buckets": 0,
+   "changed_samples": 0,
+   "in_sample_gain_bb_per_spot": 0.0,
+   "changes": {}
+  },
+  "3|bb|fish|1": {
+   "samples": 196,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 80,
+    "fold": 112,
+    "other": 4
+   },
+   "changed_buckets": 0,
+   "changed_samples": 0,
+   "in_sample_gain_bb_per_spot": 0.0,
+   "changes": {}
+  },
+  "3|bb|reg|0": {
+   "samples": 1124,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 436,
+    "fold": 654,
+    "other": 34
+   },
+   "changed_buckets": 10,
+   "changed_samples": 393,
+   "in_sample_gain_bb_per_spot": 2.065,
+   "changes": {
+    "o3->fold": 45,
+    "o4->call": 38,
+    "p0->raise": 34,
+    "p2->raise": 34,
+    "p4->call": 41,
+    "p5->call": 44,
+    "s0->raise": 36,
+    "s5->call": 41,
+    "s7->raise": 32,
+    "s8->raise": 48
+   }
+  },
+  "3|bb|reg|1": {
+   "samples": 72,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 27,
+    "fold": 42,
+    "raise": 1,
+    "other": 2
+   },
+   "changed_buckets": 0,
+   "changed_samples": 0,
+   "in_sample_gain_bb_per_spot": 0.0,
+   "changes": {}
+  },
+  "3|ip|fish_iso|0": {
+   "samples": 4236,
+   "buckets": 28,
+   "v8_actions": {
+    "raise": 1814,
+    "fold": 1535,
+    "call": 887
+   },
+   "changed_buckets": 13,
+   "changed_samples": 1959,
+   "in_sample_gain_bb_per_spot": 2.624,
+   "changes": {
+    "o1->call": 141,
+    "o3->call": 170,
+    "o7->call": 152,
+    "o8->call": 150,
+    "o9->call": 146,
+    "p0->call": 153,
+    "p2->call": 137,
+    "p3->call": 142,
+    "s0->call": 159,
+    "s10->call": 156,
+    "s3->call": 150,
+    "s7->call": 152,
+    "s9->call": 151
+   }
+  },
+  "3|ip|fish_iso|1": {
+   "samples": 48,
+   "buckets": 26,
+   "v8_actions": {
+    "other": 20,
+    "fold": 19,
+    "call": 9
+   },
+   "changed_buckets": 0,
+   "changed_samples": 0,
+   "in_sample_gain_bb_per_spot": 0.0,
+   "changes": {}
+  },
+  "3|ip|fish|0": {
+   "samples": 10172,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 3923,
+    "fold": 5857,
+    "other": 392
+   },
+   "changed_buckets": 14,
+   "changed_samples": 5054,
+   "in_sample_gain_bb_per_spot": 2.114,
+   "changes": {
+    "o11->call": 370,
+    "o5->raise": 371,
+    "o7->call": 338,
+    "o9->call": 387,
+    "p0->call": 365,
+    "p1->raise": 331,
+    "p3->raise": 331,
+    "p4->raise": 347,
+    "p5->call": 372,
+    "s10->call": 367,
+    "s4->call": 343,
+    "s5->raise": 388,
+    "s7->call": 365,
+    "s9->raise": 379
+   }
+  },
+  "3|ip|fish|1": {
+   "samples": 104,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 44,
+    "fold": 57,
+    "other": 3
+   },
+   "changed_buckets": 0,
+   "changed_samples": 0,
+   "in_sample_gain_bb_per_spot": 0.0,
+   "changes": {}
+  },
+  "3|ip|reg|0": {
+   "samples": 2588,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 1005,
+    "fold": 1482,
+    "other": 101
+   },
+   "changed_buckets": 9,
+   "changed_samples": 820,
+   "in_sample_gain_bb_per_spot": 2.862,
+   "changes": {
+    "o8->call": 88,
+    "o9->call": 93,
+    "p0->raise": 89,
+    "p1->raise": 86,
+    "p3->raise": 84,
+    "p4->raise": 94,
+    "p5->call": 102,
+    "s0->call": 89,
+    "s9->raise": 95
+   }
+  },
+  "3|ip|reg|1": {
+   "samples": 48,
+   "buckets": 25,
+   "v8_actions": {
+    "call": 19,
+    "fold": 29
+   },
+   "changed_buckets": 0,
+   "changed_samples": 0,
+   "in_sample_gain_bb_per_spot": 0.0,
+   "changes": {}
+  },
+  "3|sb|fish_iso|0": {
+   "samples": 3916,
+   "buckets": 28,
+   "v8_actions": {
+    "raise": 1646,
+    "fold": 1427,
+    "call": 843
+   },
+   "changed_buckets": 9,
+   "changed_samples": 1268,
+   "in_sample_gain_bb_per_spot": 1.496,
+   "changes": {
+    "o10->call": 159,
+    "o2->call": 130,
+    "o8->call": 143,
+    "s1->call": 128,
+    "s10->call": 143,
+    "s11->call": 129,
+    "s3->call": 144,
+    "s7->call": 145,
+    "s9->call": 147
+   }
+  },
+  "3|sb|fish_iso|1": {
+   "samples": 1272,
+   "buckets": 28,
+   "v8_actions": {
+    "raise": 536,
+    "fold": 463,
+    "call": 273
+   },
+   "changed_buckets": 11,
+   "changed_samples": 493,
+   "in_sample_gain_bb_per_spot": 3.181,
+   "changes": {
+    "o1->call": 45,
+    "o11->call": 51,
+    "o2->call": 40,
+    "o7->call": 44,
+    "o9->call": 46,
+    "p1->call": 41,
+    "p3->call": 44,
+    "s10->raise": 52,
+    "s2->call": 37,
+    "s3->call": 50,
+    "s9->call": 43
+   }
+  },
+  "3|sb|fish|0": {
+   "samples": 2284,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 870,
+    "fold": 1310,
+    "other": 104
+   },
+   "changed_buckets": 11,
+   "changed_samples": 918,
+   "in_sample_gain_bb_per_spot": 2.496,
+   "changes": {
+    "o11->call": 86,
+    "o2->raise": 82,
+    "o8->raise": 82,
+    "p0->call": 88,
+    "p2->raise": 72,
+    "p3->raise": 77,
+    "p5->raise": 93,
+    "s1->raise": 93,
+    "s2->raise": 79,
+    "s4->raise": 86,
+    "s5->raise": 80
+   }
+  },
+  "3|sb|fish|1": {
+   "samples": 1620,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 626,
+    "fold": 925,
+    "other": 69
+   },
+   "changed_buckets": 7,
+   "changed_samples": 407,
+   "in_sample_gain_bb_per_spot": 2.911,
+   "changes": {
+    "o8->call": 53,
+    "p4->call": 53,
+    "p5->call": 57,
+    "s0->call": 63,
+    "s5->call": 55,
+    "s7->call": 57,
+    "s9->raise": 69
+   }
+  },
+  "3|sb|reg|0": {
+   "samples": 1360,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 530,
+    "fold": 794,
+    "other": 36
+   },
+   "changed_buckets": 13,
+   "changed_samples": 633,
+   "in_sample_gain_bb_per_spot": 3.371,
+   "changes": {
+    "o0->raise": 45,
+    "o11->raise": 56,
+    "o2->raise": 55,
+    "o3->fold": 48,
+    "o4->call": 48,
+    "p0->call": 37,
+    "p1->raise": 42,
+    "p4->call": 51,
+    "s0->call": 52,
+    "s3->fold": 49,
+    "s4->raise": 41,
+    "s8->raise": 50,
+    "s9->call": 59
+   }
+  },
+  "3|sb|reg|1": {
+   "samples": 552,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 223,
+    "fold": 307,
+    "other": 22
+   },
+   "changed_buckets": 0,
+   "changed_samples": 0,
+   "in_sample_gain_bb_per_spot": 0.0,
+   "changes": {}
+  },
+  "4|bb|reg|0": {
+   "samples": 1844,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 317,
+    "fold": 1451,
+    "other": 76
+   },
+   "changed_buckets": 5,
+   "changed_samples": 351,
+   "in_sample_gain_bb_per_spot": 1.366,
+   "changes": {
+    "o5->call": 67,
+    "p2->call": 76,
+    "p3->call": 61,
+    "p4->call": 73,
+    "p5->call": 74
+   }
+  },
+  "4|bb|reg|1": {
+   "samples": 1552,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 279,
+    "fold": 1210,
+    "other": 63
+   },
+   "changed_buckets": 8,
+   "changed_samples": 442,
+   "in_sample_gain_bb_per_spot": 3.154,
+   "changes": {
+    "o2->raise": 56,
+    "o7->call": 47,
+    "o9->call": 55,
+    "p3->call": 56,
+    "p4->call": 52,
+    "p5->call": 61,
+    "s4->call": 59,
+    "s9->call": 56
+   }
+  },
+  "4|ip|reg|0": {
+   "samples": 5768,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 1023,
+    "fold": 4525,
+    "other": 220
+   },
+   "changed_buckets": 8,
+   "changed_samples": 1603,
+   "in_sample_gain_bb_per_spot": 1.609,
+   "changes": {
+    "o1->raise": 209,
+    "p2->call": 195,
+    "p3->raise": 180,
+    "p4->call": 193,
+    "s0->call": 205,
+    "s11->call": 191,
+    "s5->call": 233,
+    "s7->raise": 197
+   }
+  },
+  "4|ip|reg|1": {
+   "samples": 860,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 160,
+    "fold": 677,
+    "other": 23
+   },
+   "changed_buckets": 6,
+   "changed_samples": 202,
+   "in_sample_gain_bb_per_spot": 4.373,
+   "changes": {
+    "o0->raise": 36,
+    "o1->raise": 35,
+    "p2->call": 30,
+    "s2->raise": 30,
+    "s3->call": 38,
+    "s4->call": 33
+   }
+  },
+  "4|sb|reg|0": {
+   "samples": 2328,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 382,
+    "fold": 1856,
+    "other": 90
+   },
+   "changed_buckets": 8,
+   "changed_samples": 665,
+   "in_sample_gain_bb_per_spot": 2.547,
+   "changes": {
+    "o0->raise": 80,
+    "o2->raise": 74,
+    "p0->raise": 89,
+    "p3->call": 77,
+    "p4->call": 77,
+    "p5->call": 104,
+    "s2->call": 87,
+    "s4->call": 77
+   }
+  },
+  "4|sb|reg|1": {
+   "samples": 1052,
+   "buckets": 28,
+   "v8_actions": {
+    "call": 180,
+    "fold": 832,
+    "other": 40
+   },
+   "changed_buckets": 9,
+   "changed_samples": 351,
+   "in_sample_gain_bb_per_spot": 5.245,
+   "changes": {
+    "o11->call": 40,
+    "o2->call": 34,
+    "o3->raise": 42,
+    "o5->call": 48,
+    "p3->raise": 36,
+    "p5->call": 32,
+    "s0->call": 40,
+    "s3->call": 39,
+    "s9->call": 40
+   }
+  }
+ }
+}

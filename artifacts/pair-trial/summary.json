@@ -1,0 +1,393 @@
+{
+  "schema": "triplo-pair-trial-v1",
+  "deals_per_pair": 32768,
+  "comparisons": {
+    "rp_guards": {
+      "label": "Guards + ranges",
+      "equal_weight": {
+        "delta_bb100": 5.76171875,
+        "se_bb100": 3.4804965957715357,
+        "ci95": [
+          -1.0600545777122097,
+          12.58349207771221
+        ],
+        "simultaneous_ci95": [
+          -2.5705197936141477,
+          14.093957293614148
+        ]
+      },
+      "historical_live_mix": {
+        "delta_bb100": 1.37158203125,
+        "se_bb100": 4.125500216091186,
+        "ci95": [
+          -6.714398392288723,
+          9.457562454788723
+        ],
+        "simultaneous_ci95": [
+          -8.504782150219198,
+          11.247946212719198
+        ]
+      },
+      "capped50_equal_weight": {
+        "delta_bb100": 5.2398681640625,
+        "se_bb100": 1.890297791611286,
+        "ci95": [
+          1.5348844925043794,
+          8.944851835620621
+        ],
+        "simultaneous_ci95": [
+          0.7145334353035411,
+          9.76520289282146
+        ]
+      },
+      "by_field": {
+        "fish5": {
+          "delta_bb100": 6.73828125,
+          "se_bb100": 5.455384749222208,
+          "ci95": [
+            -3.9542728584755285,
+            17.430835358475527
+          ],
+          "simultaneous_ci95": [
+            -6.3217996398759375,
+            19.798362139875938
+          ]
+        },
+        "fish4_reg1": {
+          "delta_bb100": -0.457763671875,
+          "se_bb100": 6.935409327306035,
+          "ci95": [
+            -14.051165953394827,
+            13.135638609644827
+          ],
+          "simultaneous_ci95": [
+            -17.06099350491853,
+            16.14546616116853
+          ]
+        },
+        "fish3_reg2": {
+          "delta_bb100": -0.06103515625,
+          "se_bb100": 5.789138099950234,
+          "ci95": [
+            -11.40774583215246,
+            11.28567551965246
+          ],
+          "simultaneous_ci95": [
+            -13.920114825890574,
+            13.798044513390574
+          ]
+        },
+        "fish2_reg3": {
+          "delta_bb100": 16.827392578125,
+          "se_bb100": 9.08000328255507,
+          "ci95": [
+            -0.9694138556829373,
+            34.62419901193294
+          ],
+          "simultaneous_ci95": [
+            -4.909951862597605,
+            38.56473701884761
+          ]
+        }
+      },
+      "changed_hands": 959,
+      "net_delta_bb": 1888.0,
+      "large_outcomes": {
+        "threshold_abs_payoff_bb": 50,
+        "hands": 1524,
+        "net_delta_bb": 915.5
+      },
+      "other_outcomes_net_delta_bb": 972.5
+    },
+    "lo_rp": {
+      "label": "Ranges + larger opens",
+      "equal_weight": {
+        "delta_bb100": 4.2633056640625,
+        "se_bb100": 4.2257983776018415,
+        "ci95": [
+          -4.0192591560371085,
+          12.545870484162108
+        ],
+        "simultaneous_ci95": [
+          -5.853170290022142,
+          14.379781618147142
+        ]
+      },
+      "historical_live_mix": {
+        "delta_bb100": 2.4653320312499996,
+        "se_bb100": 5.424476182756899,
+        "ci95": [
+          -8.16664128695352,
+          13.09730534945352
+        ],
+        "simultaneous_ci95": [
+          -10.520754374866637,
+          15.451418437366637
+        ]
+      },
+      "capped50_equal_weight": {
+        "delta_bb100": 3.1768798828125,
+        "se_bb100": 2.2587896491805455,
+        "ci95": [
+          -1.2503478295813695,
+          7.6041075952063695
+        ],
+        "simultaneous_ci95": [
+          -2.2306169093648656,
+          8.584376674989866
+        ]
+      },
+      "by_field": {
+        "fish5": {
+          "delta_bb100": 6.298828125,
+          "se_bb100": 6.012890629052356,
+          "ci95": [
+            -5.486437507942616,
+            18.084093757942618
+          ],
+          "simultaneous_ci95": [
+            -8.095910579469356,
+            20.693566829469354
+          ]
+        },
+        "fish4_reg1": {
+          "delta_bb100": 9.588623046875,
+          "se_bb100": 8.902645375278846,
+          "ci95": [
+            -7.860561888671537,
+            27.037807982421537
+          ],
+          "simultaneous_ci95": [
+            -11.72413014649024,
+            30.90137624024024
+          ]
+        },
+        "fish3_reg2": {
+          "delta_bb100": -7.757568359375,
+          "se_bb100": 8.075289058064167,
+          "ci95": [
+            -23.585134913180767,
+            8.069998194430767
+          ],
+          "simultaneous_ci95": [
+            -27.08964724207606,
+            11.574510523326062
+          ]
+        },
+        "fish2_reg3": {
+          "delta_bb100": 8.92333984375,
+          "se_bb100": 10.251619827328135,
+          "ci95": [
+            -11.169835017813142,
+            29.016514705313142
+          ],
+          "simultaneous_ci95": [
+            -15.61883093829248,
+            33.465510625792476
+          ]
+        }
+      },
+      "changed_hands": 1171,
+      "net_delta_bb": 1397.0,
+      "large_outcomes": {
+        "threshold_abs_payoff_bb": 50,
+        "hands": 1571,
+        "net_delta_bb": 1775.0
+      },
+      "other_outcomes_net_delta_bb": -378.0
+    },
+    "lo_guards": {
+      "label": "Larger opens + guards",
+      "equal_weight": {
+        "delta_bb100": 3.875732421875,
+        "se_bb100": 2.4638676346222286,
+        "ci95": [
+          -0.953448141984568,
+          8.704912985734568
+        ],
+        "simultaneous_ci95": [
+          -2.02271692483723,
+          9.77418176858723
+        ]
+      },
+      "historical_live_mix": {
+        "delta_bb100": 7.483642578124999,
+        "se_bb100": 3.3381585789092325,
+        "ci95": [
+          0.9408517634629039,
+          14.026433392787094
+        ],
+        "simultaneous_ci95": [
+          -0.5078416283745684,
+          15.475126784624567
+        ]
+      },
+      "capped50_equal_weight": {
+        "delta_bb100": 2.60009765625,
+        "se_bb100": 1.2269571938903763,
+        "ci95": [
+          0.19526155622486252,
+          5.004933756275138
+        ],
+        "simultaneous_ci95": [
+          -0.33721308116556425,
+          5.537408393665564
+        ]
+      },
+      "by_field": {
+        "fish5": {
+          "delta_bb100": 1.275634765625,
+          "se_bb100": 3.2570044683922132,
+          "ci95": [
+            -5.108093992423738,
+            7.659363523673738
+          ],
+          "simultaneous_ci95": [
+            -6.521568139624584,
+            9.072837670874584
+          ]
+        },
+        "fish4_reg1": {
+          "delta_bb100": 16.522216796875,
+          "se_bb100": 5.488819380300561,
+          "ci95": [
+            5.7641308114859005,
+            27.2803027822641
+          ],
+          "simultaneous_ci95": [
+            3.382094075583103,
+            29.662339518166895
+          ]
+        },
+        "fish3_reg2": {
+          "delta_bb100": -0.982666015625,
+          "se_bb100": 4.989643311252193,
+          "ci95": [
+            -10.762366905679299,
+            8.797034874429299
+          ],
+          "simultaneous_ci95": [
+            -12.927771311062294,
+            10.962439279812294
+          ]
+        },
+        "fish2_reg3": {
+          "delta_bb100": -1.312255859375,
+          "se_bb100": 5.612356266739429,
+          "ci95": [
+            -12.31247414218428,
+            9.68796242343428
+          ],
+          "simultaneous_ci95": [
+            -14.74812339133402,
+            12.12361167258402
+          ]
+        }
+      },
+      "changed_hands": 771,
+      "net_delta_bb": 1270.0,
+      "large_outcomes": {
+        "threshold_abs_payoff_bb": 50,
+        "hands": 1501,
+        "net_delta_bb": 1419.5
+      },
+      "other_outcomes_net_delta_bb": -149.5
+    }
+  },
+  "checkpoint_sha256": "d553036c8e2b5a4d7e590d15195486c6b2387fdfedb6ead19a8469261a9d7674",
+  "cache_sha256": "fcdfbbeff5e3f7f08184f80c5bf9a5bbda9b81319bfad2f721a9692d87a7d650",
+  "table_sha256": "0ebb91ac40cfefa588514dace027cd5c57aa640866b03f3fc7cdf8a63604d3ad",
+  "source_hashes": {
+    "poker/opponent_ranges.py": "f1f61a8e60b06cc028464af4ffa3e2ac63ffb1622ec208b91b9fcef9e4c659af",
+    "poker/equity_policy.py": "0f076c5c2e6882db2692d349212f61204bfd608401f1e9fee48dcb30778fcf8a",
+    "poker/equity_pricing.py": "f6719cc933cc82c7250b0fdc486d6dff0cedf5feeccf13815643911199527680",
+    "poker/river_solver_fallback.py": "df5776c59ced8f3c630fa3016e04b45afc8e69a1301253b7ac138a3ad196ef09",
+    "poker/calibrated_river_solver.py": "6bfa094d87e8df8143813590dcfd41c64843c48acb71ad1944545c08df453948",
+    "poker/fish_preflop.py": "792ac886ec8832b06fe61516d74af97b0fb1a3f9703734300bbd352bc3f80a5f",
+    "poker/nocode_model.py": "e6ad80bf2d900df8004092006d395d439ecbda1d8d3135c99b22b146c7bfa8de",
+    "poker/history_cfr.py": "a67381d21a2cfd7c6cccbef6f5c504848e84e7aecd1f11ac0bd3c4a2e6ce8e0e",
+    "poker/fast_game.py": "baff4fec8109be59d24aa7e7b403a1b1ee4edf26f330f23d8540396cb717b16d",
+    "scripts/fish_field_benchmark.py": "770f3d582b4f2674e47efcd0cf8bc38901ed8d0d580cfe510c46475d8cca9d8c",
+    "scripts/v6_field_benchmark.py": "f89267d817118cad3462891bbf8a87d7ebee5498af9cb9f8ee6508bf4ad5a932",
+    "scripts/range_profile_benchmark.py": "53ef73bd2a86d358323796cbf2295de9babf2f724c2d552dc6b236fb47385f77",
+    "poker/postflop_guards.py": "ce3ae75f9f0f7e23087f93d6d76d631eee27684f822d55ca602e04a98556dba1",
+    "poker/large_open.py": "8b3df8029480c9673de69303cb9ef0e770b04cc86e99f950969a31bfd71e3f68"
+  },
+  "simultaneous_interval_z": 2.3939797998185104,
+  "field_seeds": {
+    "fish5": [
+      911000000,
+      911008191
+    ],
+    "fish4_reg1": [
+      912000000,
+      912008191
+    ],
+    "fish3_reg2": [
+      913000000,
+      913008191
+    ],
+    "fish2_reg3": [
+      914000000,
+      914008191
+    ]
+  },
+  "raw_files": {
+    "runs/integration/pairs-fish5-fish4-8192.json": "7e08a97904b4530fd285364012da97489e6d2ac97718d56ab070a59a293888b6",
+    "runs/integration/pairs-fish3-fish2-8192.json": "0b3a39a629842784f2348ee4386728187f3a4eb22cb3ca03a71a2577a5155232"
+  },
+  "component_usage": [
+    {
+      "v8": {
+        "fish_preflop_overrides": 6501
+      },
+      "rp_guards": {
+        "postflop_guard_overrides": 211,
+        "fish_preflop_overrides": 6501
+      },
+      "lo_rp": {
+        "large_open_overrides": 158,
+        "fish_preflop_overrides": 6438
+      },
+      "lo_guards": {
+        "large_open_overrides": 158,
+        "postflop_guard_overrides": 211,
+        "fish_preflop_overrides": 6438
+      }
+    },
+    {
+      "v8": {
+        "fish_preflop_overrides": 1131
+      },
+      "rp_guards": {
+        "postflop_guard_overrides": 93,
+        "fish_preflop_overrides": 1131
+      },
+      "lo_rp": {
+        "large_open_overrides": 313,
+        "fish_preflop_overrides": 1121
+      },
+      "lo_guards": {
+        "large_open_overrides": 313,
+        "postflop_guard_overrides": 101,
+        "fish_preflop_overrides": 1121
+      }
+    }
+  ],
+  "replay_checks": 256,
+  "illegal_actions": 0,
+  "production_changed": false,
+  "notes": [
+    "Primary estimates use equal field weights and stratified paired standard errors.",
+    "Bonferroni intervals control three candidate-v8 comparisons using the normal approximation.",
+    "Historical live weights are .04/.48/.40/.08; they are not a new estimate of current traffic.",
+    "Large-outcome breakdown uses absolute payoff, not actual total pot size.",
+    "Profiles and learned preflop table are frozen. No tuning on evaluation deals.",
+    "Simulated style-level profiles are richer than most real-name profiles.",
+    "Per-field intervals are exploratory, not jointly corrected over all fields.",
+    "Component usage counters include replay hands.",
+    "Hero and regular stacks are 250 BB; live accumulated stacks can differ."
+  ],
+  "compact_returns_sha256": "188d7d757200d6647a51937e5a1ac791ceaa1eba6c2354ed48cde98d51cab320",
+  "compact_returns": "artifacts/pair-trial/paired-returns.jsonl.gz"
+}

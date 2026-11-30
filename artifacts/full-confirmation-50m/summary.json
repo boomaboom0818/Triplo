@@ -1,0 +1,243 @@
+{
+  "schema": "triplo-large-confirmation-v1",
+  "created_utc": "2026-11-30T20:17:30.594881+00:00",
+  "status": {
+    "supervisor_pid": 11916,
+    "state": "stopped",
+    "reason": "deadline",
+    "updated_utc": "2026-11-30T20:16:51.519042+00:00",
+    "deadline_utc": "2026-11-30T20:17:01Z",
+    "completed_jobs": 945,
+    "completed_deals": 1935360,
+    "balanced_complete_rounds": 235,
+    "balanced_paired_deals": 1925120,
+    "active_workers": 0,
+    "failures": []
+  },
+  "protocol": {
+    "schema": "triplo-budget-confirmation-v1",
+    "supervisor_pid": 11916,
+    "start_utc": "2026-11-30T19:37:07.588126+00:00",
+    "budget_start_utc": "2026-11-30T19:27:01Z",
+    "deadline_utc": "2026-11-30T20:17:01Z",
+    "workers": 30,
+    "shard_size": 2048,
+    "max_rounds": 8192,
+    "fields": [
+      "fish5",
+      "fish4_reg1",
+      "fish3_reg2",
+      "fish2_reg3"
+    ],
+    "arms": [
+      "v8",
+      "all"
+    ],
+    "seed_formula": "1100000000 + field_index*100000000 + round_index*shard_size",
+    "selection": "Largest contiguous prefix of rounds with all four field shards complete; no partial rounds in primary analysis.",
+    "primary": "Fresh-only, equal weights across fish4_reg1/fish3_reg2/fish2_reg3, paired stratified 95% normal interval; one frozen candidate.",
+    "secondary": "All fields equally weighted, historical live mix .04/.48/.40/.08, large absolute outcomes and capped +/-50 BB.",
+    "policy": "Frozen full combination vs exact live v8-fast settings at 250 BB; no tuning, no significance-based stopping, no live changes.",
+    "retry": "Up to two retries for infrastructure failures; persistent failures abort further work. Resource-interrupted shards retry unchanged.",
+    "memory_policy": "Full peak/startup reservation for the first 10 seconds; then reserve 15% of observed RSS for growth, retaining the 2.5 GiB floor and 1.5 GiB emergency retirement threshold.",
+    "preliminary_confirmation": "Earlier fixed 65536-deal stage is retained separately; no selection-stage outcomes enter primary result.",
+    "hashes": {
+      "runs\\full-confirmation-50m\\playable-v64.json": "dc25f70b5e1da3ca348fb19418d161635f3125191cc546d88723b54b4b4ec8b5",
+      "artifacts\\opponent-ranges\\book-sim.json": "172de5f8327e0a23402e207aa2d33e8e458d9a388bb3904f55352e67c60f9e68",
+      "artifacts\\large-open\\table-train-001.json": "0ebb91ac40cfefa588514dace027cd5c57aa640866b03f3fc7cdf8a63604d3ad",
+      "runs\\full-confirmation-50m\\measured-profiles.json": "599dab7755c6056e6fd3bbb60b094a7ba849430dfdd112ee490e36277675ff7c",
+      "scripts\\range_profile_benchmark.py": "7eaa0885d7fb214badd7e7c9d1bc3c78345b9b3c2100a0a18c141ec5cf2ec654"
+    },
+    "resumed_utc": "2026-11-30T19:58:54.355690+00:00"
+  },
+  "balanced_rounds": 235,
+  "pairs_per_field": 481280,
+  "total_paired_deals": 1925120,
+  "primary_pairs": 1443840,
+  "primary": {
+    "delta_bb100": 5.560830839982269,
+    "se_bb100": 0.7408436072321581,
+    "ci95": [
+      4.108777369807239,
+      7.012884310157299
+    ],
+    "round_cluster_ci95": [
+      4.1343270549957465,
+      6.987334624968791
+    ]
+  },
+  "all_four_equal": {
+    "delta_bb100": 5.320369639295213,
+    "se_bb100": 0.6016793725267187,
+    "ci95": [
+      4.141078069142845,
+      6.499661209447581
+    ]
+  },
+  "historical_live_mix": {
+    "delta_bb100": 5.338115026595745,
+    "se_bb100": 0.7673464071541722,
+    "ci95": [
+      3.834116068573568,
+      6.842113984617923
+    ]
+  },
+  "capped50_primary": {
+    "delta_bb100": 3.100932236258865,
+    "se_bb100": 0.3452469943258561,
+    "ci95": [
+      2.4242481273801872,
+      3.777616345137543
+    ]
+  },
+  "fields": {
+    "fish5": {
+      "stats": {
+        "n": 481280,
+        "sum": 22134.0,
+        "sumsq": 19750849.5,
+        "capped_sum": 16519.0,
+        "capped_sumsq": 5431363.0,
+        "changes": 19445,
+        "large_n": 32090,
+        "large_delta": 8458.5,
+        "other_delta": 13675.5,
+        "base_sum": 1385298.0,
+        "candidate_sum": 1407432.0
+      },
+      "estimate": {
+        "delta_bb100": 4.5989860372340425,
+        "se_bb100": 0.9233882302669489,
+        "ci95": [
+          2.7891451059108228,
+          6.408826968557262
+        ]
+      }
+    },
+    "fish4_reg1": {
+      "stats": {
+        "n": 481280,
+        "sum": 20330.5,
+        "sumsq": 30746504.25,
+        "capped_sum": 12045.0,
+        "capped_sumsq": 7076551.0,
+        "changes": 20408,
+        "large_n": 24434,
+        "large_delta": 19415.5,
+        "other_delta": 915.0,
+        "base_sum": 850013.5,
+        "candidate_sum": 870344.0
+      },
+      "estimate": {
+        "delta_bb100": 4.2242561502659575,
+        "se_bb100": 1.1521113202697508,
+        "ci95": [
+          1.966117962537246,
+          6.482394337994669
+        ]
+      }
+    },
+    "fish3_reg2": {
+      "stats": {
+        "n": 481280,
+        "sum": 32033.0,
+        "sumsq": 38986209.0,
+        "capped_sum": 19030.0,
+        "capped_sumsq": 8571125.0,
+        "changes": 21012,
+        "large_n": 19231,
+        "large_delta": 35029.5,
+        "other_delta": -2996.5,
+        "base_sum": 556673.5,
+        "candidate_sum": 588706.5
+      },
+      "estimate": {
+        "delta_bb100": 6.655792885638298,
+        "se_bb100": 1.2973174639556009,
+        "ci95": [
+          4.113050656285321,
+          9.198535114991275
+        ]
+      }
+    },
+    "fish2_reg3": {
+      "stats": {
+        "n": 481280,
+        "sum": 27926.0,
+        "sumsq": 44688833.5,
+        "capped_sum": 13697.5,
+        "capped_sumsq": 9202088.75,
+        "changes": 21378,
+        "large_n": 14627,
+        "large_delta": 39594.5,
+        "other_delta": -11668.5,
+        "base_sum": 293433.5,
+        "candidate_sum": 321359.5
+      },
+      "estimate": {
+        "delta_bb100": 5.802443484042554,
+        "se_bb100": 1.3889744982586631,
+        "ci95": [
+          3.080053467455574,
+          8.524833500629533
+        ]
+      }
+    }
+  },
+  "excluded_complete_shards_after_prefix": 5,
+  "deterministic_replay_outcomes": 7520,
+  "illegal_actions": 0,
+  "source_hashes": {
+    "poker/opponent_ranges.py": "f1f61a8e60b06cc028464af4ffa3e2ac63ffb1622ec208b91b9fcef9e4c659af",
+    "poker/equity_policy.py": "0f076c5c2e6882db2692d349212f61204bfd608401f1e9fee48dcb30778fcf8a",
+    "poker/equity_pricing.py": "f6719cc933cc82c7250b0fdc486d6dff0cedf5feeccf13815643911199527680",
+    "poker/river_solver_fallback.py": "df5776c59ced8f3c630fa3016e04b45afc8e69a1301253b7ac138a3ad196ef09",
+    "poker/calibrated_river_solver.py": "6bfa094d87e8df8143813590dcfd41c64843c48acb71ad1944545c08df453948",
+    "poker/fish_preflop.py": "792ac886ec8832b06fe61516d74af97b0fb1a3f9703734300bbd352bc3f80a5f",
+    "poker/nocode_model.py": "e6ad80bf2d900df8004092006d395d439ecbda1d8d3135c99b22b146c7bfa8de",
+    "poker/history_cfr.py": "a67381d21a2cfd7c6cccbef6f5c504848e84e7aecd1f11ac0bd3c4a2e6ce8e0e",
+    "poker/fast_game.py": "baff4fec8109be59d24aa7e7b403a1b1ee4edf26f330f23d8540396cb717b16d",
+    "scripts/fish_field_benchmark.py": "770f3d582b4f2674e47efcd0cf8bc38901ed8d0d580cfe510c46475d8cca9d8c",
+    "scripts/v6_field_benchmark.py": "f89267d817118cad3462891bbf8a87d7ebee5498af9cb9f8ee6508bf4ad5a932",
+    "scripts/range_profile_benchmark.py": "7eaa0885d7fb214badd7e7c9d1bc3c78345b9b3c2100a0a18c141ec5cf2ec654",
+    "poker/postflop_guards.py": "ce3ae75f9f0f7e23087f93d6d76d631eee27684f822d55ca602e04a98556dba1",
+    "poker/large_open.py": "8b3df8029480c9673de69303cb9ef0e770b04cc86e99f950969a31bfd71e3f68"
+  },
+  "compact_returns": "C:\\Users\\booma\\.t3\\worktrees\\Triplo-Texas-Holdem-Poker-\\t3-81a82b3f-25feed5ee970e9dd\\runs\\full-confirmation-50m\\paired-returns.jsonl.gz",
+  "compact_returns_sha256": "0c1ebf68ac38875c5a345321c8d89dae3e3463244a5ff0aef16aae76a98bec93",
+  "compact_columns": [
+    "round",
+    "field_index",
+    "seed",
+    "v8_bb",
+    "candidate_bb",
+    "action_changed"
+  ],
+  "cache_equivalence": {
+    "passed": true,
+    "paired_action_trails_and_returns": 512,
+    "fields": 4,
+    "elapsed_seconds": 14.837552309036255,
+    "note": "Full preflop cache vs rows meeting the frozen min_visits=64 gate; decisions identical, thin diagnostic counter may differ."
+  },
+  "notes": [
+    "Fresh-only primary comparison: same three mixed fields as original full-combination trial.",
+    "Four-field rounds selected only by completion and frozen deadline, never by profits.",
+    "Normal intervals use stratified paired per-deal standard errors; round-cluster interval is a sensitivity check.",
+    "Large-outcome threshold is absolute payoff, not total pot size.",
+    "Fixed rich style profiles and 250 BB stacks remain simulation assumptions.",
+    "No live changes, no refitting, no early stopping for significance."
+  ],
+  "prior_selection_stage_not_pooled": {
+    "pairs": 12288,
+    "estimate": {
+      "delta_bb100": 10.062662760416668,
+      "se_bb100": 8.847979769048068,
+      "ci95": [
+        -7.279377586917544,
+        27.40470310775088
+      ]
+    }
+  },
+  "primary_interval_width_reduction_fraction": 0.9162697444422543
+}

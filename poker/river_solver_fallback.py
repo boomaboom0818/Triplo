@@ -38,7 +38,7 @@ class RiverSolverFallback(GuardedEquityPolicyV4):
         if o.street != 3 or not self.solve_river:
             return baseline
         from .calibrated_river_solver import propose
-        proposal = propose(o, baseline)
+        proposal = propose(o, baseline, self.RANGE_MODEL)
         if proposal is None:
             return baseline
         action, details = proposal

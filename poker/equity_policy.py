@@ -111,7 +111,13 @@ def calibrated_range(known, board, preflop_raise, lines):
 
 
 def opponent_ranges(o, known, board, opponents, model='v1'):
-    """Public range prior per opponent position, from this hand's raise evidence."""
+    """Public range prior per opponent position, from this hand's raise evidence.
+
+    ``model`` is 'v1', 'v3', or an object with this function's signature as a
+    ``ranges(o, known, board, opponents)`` method (``poker.opponent_ranges``).
+    """
+    if not isinstance(model, str):
+        return model.ranges(o, known, board, opponents)
     if model == 'v3':
         ranges = []
         for pos in opponents:

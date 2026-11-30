@@ -1,0 +1,28 @@
+{
+  "deals_per_field": 8192,
+  "fields": [
+    "fish5",
+    "fish4_reg1",
+    "fish3_reg2",
+    "fish2_reg3"
+  ],
+  "seeds": [
+    911000000,
+    912000000,
+    913000000,
+    914000000
+  ],
+  "arms": [
+    "v8",
+    "rp_guards",
+    "lo_rp",
+    "lo_guards"
+  ],
+  "primary": "Equal-field weighted paired uncapped BB/100",
+  "secondary": "Historical live-mix weights .04/.48/.40/.08, capped +/-50 BB, big-pot contributions",
+  "inference": "Paired normal 95% intervals and Bonferroni simultaneous 95% intervals across three candidate-v8 comparisons",
+  "frozen_book": "artifacts/opponent-ranges/book-sim.json",
+  "frozen_table": "artifacts/large-open/table-train-001.json",
+  "large_open_z": 2.0,
+  "production_unchanged": true
+}
