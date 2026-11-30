@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "paired_action_trails_and_returns": 512,
+  "fields": 4,
+  "elapsed_seconds": 14.837552309036255,
+  "note": "Full preflop cache vs rows meeting the frozen min_visits=64 gate; decisions identical, thin diagnostic counter may differ."
+}

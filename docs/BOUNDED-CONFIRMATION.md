@@ -1,6 +1,10 @@
 # Full-combination CPU confirmation (2026-11-30)
 
-Status at setup: running, not deployed. The user authorized a 50-minute CPU
+Final status: stopped on deadline, not deployed. See
+[the results](FULL-CONFIRMATION-RESULTS.md): +5.56 BB/100 [+4.11, +7.01] on
+1,443,840 fresh primary pairs, with 1,925,120 balanced pairs overall.
+
+The user authorized a 50-minute CPU
 window and unsupervised health checks every 15 minutes. The window ends at
 2026-11-30 20:17:01 UTC (12:17:01 PM PST). The supervisor stops launching jobs
 near that deadline and kills remaining owned workers before it; an independent

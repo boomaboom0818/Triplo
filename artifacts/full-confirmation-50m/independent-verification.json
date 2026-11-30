@@ -1,0 +1,13 @@
+{
+  "method": "Independent chunked NumPy recomputation from compressed per-deal returns",
+  "all_rows_seed_and_order_verified": 1925120,
+  "all_field_counts_sums_squares_caps_changes_and_payoffs_match": true,
+  "primary_bb100": 5.560830839982269,
+  "primary_se_bb100": 0.7408436072321581,
+  "round_cluster_ci95": [
+    4.1343270549957465,
+    6.987334624968791
+  ],
+  "frozen_inputs_match": true,
+  "raw_sha256": "0c1ebf68ac38875c5a345321c8d89dae3e3463244a5ff0aef16aae76a98bec93"
+}
