@@ -15,6 +15,20 @@ from poker.opponent_ranges import (SCHEMA, OpponentRangeProfile, ProfileRangeMod
 from poker.range_calibration import FACTORS
 
 
+def test_client_binds_padded_active_positions_without_calling_stats():
+    from scripts.openpoker_client import opponent_profiles
+    fallback = make_fallback(VERSION_V5)
+    model = ProfileRangeModel(lambda name: None)
+    attach(fallback, model)
+    seats = [dict(name='hero', folded=False), dict(name='small', folded=False),
+             dict(name='gone', folded=True), dict(name='button', folded=False)]
+    assert opponent_profiles(fallback, seats, pad=2, position=0) is None
+    assert model.positions == {1: 'small', 5: 'button'}
+    # A new lineup must clear old names, including with no eligible opponents.
+    opponent_profiles(fallback, [dict(name='hero', folded=False)], pad=0, position=0)
+    assert model.positions == {}
+
+
 def random_states(seed, count, min_street=1):
     """Observations from random lean play; yields (game, observation) on postflop decisions."""
     rng = Random(seed)

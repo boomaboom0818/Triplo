@@ -15,7 +15,7 @@ profile per opponent from public evidence only and builds that opponent's range:
 | Evidence | Use |
 |---|---|
 | Open / limp / 3-bet / flat frequencies | width of a top-X% (Chen order) range per preflop category |
-| Open-raise size (<=2.75, <=3.75, >3.75 BB) | per-size widths, only for players who mix sizes; set by the ratio of shown-hand percentiles between sizes (showdown bias cancels in the ratio) |
+| Open-raise size (<=2.75, <=3.75, >3.75 BB) | per-size widths, only for players who mix sizes; set by the ratio of shown-hand percentiles between sizes (a heuristic: selection bias need not cancel across sizes) |
 | Per-street line rates (bet / raise / call / check / fold) | logistic re-tilt of the v3 class multipliers so a frequent bettor's bets are less value-heavy; equal rates reproduce v3 exactly |
 | Exposed showdown cards | "fuzz" mix with any two cards (share of shown hands outside the fitted width); never sets a width directly |
 
@@ -37,9 +37,10 @@ model.bind({position: name, ...})                      # before each decision
 Integration points touched (all default-identical): `equity_policy.opponent_ranges`
 accepts a model object, `calibrated_river_solver.propose(o, baseline, model='v3')`,
 and `RiverSolverFallback` passes its `RANGE_MODEL` to the river solver. The OpenPoker
-client is **not** wired. To use it live, load and attach the book at startup, and
-after `opponent_profiles()` computes `names` (position -> name) call
-`fallback.RANGE_MODEL.bind(names)` when a model is attached.
+client accepts an optional `--opponent-ranges PATH` frozen profile book and binds
+its position-to-name map before each decision, even without `--opponent-stats`.
+Omitting the flag preserves the baseline. Profiles are fitted offline; this option
+does not update the book during play. Nothing has been enabled on the live bot.
 
 ## Tools
 
@@ -106,4 +107,8 @@ profiles only move postflop equity thresholds.
 * Chen order is assumed within each width; the fuzz term absorbs some of the mismatch, not all.
 * A live `all_in` with no wire event is treated as a raise; boards are known only when
   the hero saw the river.
-* Not wired into the client; the parent combines it with the larger-open defense.
+* The optional client wiring was added after the reported benchmark runs; its mapping
+  and existing client behavior pass the client regression suite. Combined-policy
+  performance still requires a separate paired benchmark.
+* Showdown visibility depends on action, strength, and bet size. The size-tell ratio
+  is therefore a shrunk hypothesis, not an unbiased range estimator.

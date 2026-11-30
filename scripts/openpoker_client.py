@@ -196,6 +196,9 @@ def opponent_profiles(fallback, seats, pad, position):
     lookup = getattr(fallback, 'fish_lookup', None)
     if lookup is not None:
         fallback.fish_seats = {p for p, name in names.items() if lookup(name)}
+    range_model = getattr(fallback, 'RANGE_MODEL', None)
+    if hasattr(range_model, 'bind'):
+        range_model.bind(names)
     stats = getattr(fallback, 'opponent_stats', None)
     if stats is None:
         return None
@@ -564,6 +567,8 @@ def main():
                              'saved after each hand); enables value sizing for opponents with enough data')
     parser.add_argument('--opponent-min-faced', type=int, default=20,
                         help='faced postflop bets needed before an opponent gets a measured calling profile')
+    parser.add_argument('--opponent-ranges', type=Path,
+                        help='experimental frozen public-observation range profile book; off by default')
     parser.add_argument('--max-minutes', type=float, help='stop after the first completed hand past this many minutes')
     parser.add_argument('--stop-on-season-end', action='store_true',
                         help='exit when the current season ends instead of joining the next one')
@@ -688,6 +693,16 @@ def main():
         stats = policy.fallback.opponent_stats
         LOG.info('Opponent stats: %d players, %d with >= %d faced postflop bets', len(stats.players),
                  sum(stats.faced(n) >= stats.min_faced for n in stats.players), stats.min_faced)
+    if args.opponent_ranges is not None:
+        if args.fallback not in (VERSION_V3, VERSION_V4, VERSION_V5):
+            parser.error('--opponent-ranges requires a guarded v3-v5 fallback')
+        from poker.opponent_ranges import RangeProfileBook, ProfileRangeModel, attach
+        try:
+            book = RangeProfileBook.load(args.opponent_ranges)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(f'cannot load opponent range profiles: {exc}')
+        attach(policy.fallback, ProfileRangeModel(book.profile_for, shrink=book.shrink))
+        LOG.info('Experimental opponent ranges: %d frozen profiles loaded', len(book.profiles))
     if args.fish_exploit:
         from poker.fish_preflop import FishPreflop
         policy = FishPreflop(policy, steal=False)
