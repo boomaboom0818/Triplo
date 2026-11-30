@@ -295,6 +295,8 @@ def main():
                              'guards', 'rp_guards', 'lo', 'lo_rp', 'lo_guards', 'all', 'all_off'])
     ap.add_argument('--book', type=Path, help='use this profile book instead of training (keys = styles)')
     ap.add_argument('--large-open-table', type=Path, help='trained table required for lo/all/all_off arms')
+    ap.add_argument('--measured-profiles', type=Path,
+                    help='reuse frozen fold-price calibration instead of recalibrating each shard')
     ap.add_argument('--replay', type=int, default=16, help='deals per field replayed to check determinism')
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
@@ -306,7 +308,8 @@ def main():
     t0 = perf_counter()
     cache_sha = file_sha256(args.cache)
     saved = json.loads(args.cache.read_text())['policy']
-    measured = calibrate(saved)
+    measured = ({k: tuple(v) for k, v in json.loads(args.measured_profiles.read_text()).items()}
+                if args.measured_profiles else calibrate(saved))
     print('measured fold profiles', measured, flush=True)
     regs = build_regs(saved)
     fish = StickyFish(seed=7)
@@ -344,6 +347,8 @@ def main():
                   reg_mix=REG_MIX, books={k: b.to_json() for k, b in books.items()}, fields={})
     if args.large_open_table:
         report['large_open_table_sha256'] = file_sha256(args.large_open_table)
+    if args.measured_profiles:
+        report['measured_profiles_sha256'] = file_sha256(args.measured_profiles)
     for f_idx, field in enumerate(args.fields):
         rows = []
         tf = perf_counter()
