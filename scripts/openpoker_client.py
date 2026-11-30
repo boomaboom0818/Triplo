@@ -121,7 +121,12 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
             policy.fallback.last = None
         from poker.equity_policy import GuardedEquityPolicy
         profiles = opponent_profiles(policy.fallback, seats, pad, position)
-        fish_before = getattr(policy, 'overrides', 0)
+        from poker.fish_preflop import FishPreflop
+        from poker.large_open import LargeOpenDefense
+        fish_policy = policy_layer(policy, FishPreflop)
+        large_policy = policy_layer(policy, LargeOpenDefense)
+        fish_before = getattr(fish_policy, 'overrides', 0)
+        large_before = getattr(large_policy, 'overrides', 0)
         if isinstance(policy.fallback, GuardedEquityPolicy) and history_complete is not True:
             observation = replace(observation, history=())
         if isinstance(core_policy(policy), history_cfr.HistoryPolicy):
@@ -129,7 +134,9 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
         else:
             action = stack_press.act(policy, observation, press)
         covered = getattr(policy, 'covered', 0) > before
-        if getattr(policy, 'overrides', 0) > fish_before:
+        if getattr(large_policy, 'overrides', 0) > large_before:
+            source = 'large_open_policy'
+        elif getattr(fish_policy, 'overrides', 0) > fish_before:
             source = 'fish_preflop'
         elif getattr(policy, 'safeguards', 0) > safeguards_before:
             source = 'poker_safeguard'
@@ -213,6 +220,17 @@ def core_policy(policy):
         seen.add(id(policy))
         policy = policy.inner
     return policy
+
+
+def policy_layer(policy, kind):
+    """Find a specific wrapper without confusing its counters with other layers."""
+    seen = set()
+    while policy is not None and id(policy) not in seen:
+        if isinstance(policy, kind):
+            return policy
+        seen.add(id(policy))
+        policy = getattr(policy, 'inner', None)
+    return None
 
 
 def active_game(key):
@@ -575,6 +593,8 @@ def main():
                         help='experimental frozen public-observation range profile book; off by default')
     parser.add_argument('--postflop-guards', action='store_true',
                         help='experimental narrow postflop guards; off by default')
+    parser.add_argument('--large-open-table', type=Path,
+                        help='experimental learned 3-4 BB open defense table; off by default')
     parser.add_argument('--max-minutes', type=float, help='stop after the first completed hand past this many minutes')
     parser.add_argument('--stop-on-season-end', action='store_true',
                         help='exit when the current season ends instead of joining the next one')
@@ -720,6 +740,16 @@ def main():
         from poker.postflop_guards import PostflopGuardPolicy, RECOMMENDED_GUARD_CONFIG
         policy = PostflopGuardPolicy(policy, config=RECOMMENDED_GUARD_CONFIG)
         LOG.info('Experimental postflop guards: ON')
+    if args.large_open_table is not None:
+        if not args.no_learned_postflop or args.fallback != VERSION_V5:
+            parser.error('--large-open-table requires guarded v5 with --no-learned-postflop')
+        from poker.large_open import LargeOpenDefense, LargeOpenTable
+        try:
+            table = LargeOpenTable.load(args.large_open_table)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(f'cannot load large-open table: {exc}')
+        policy = LargeOpenDefense(policy, table, z=2.0)
+        LOG.info('Experimental large-open defense: ON (training z gate 2.0)')
     try:
         asyncio.run(run(args, policy, key))
     except KeyboardInterrupt:

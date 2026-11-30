@@ -279,3 +279,31 @@ def test_adapter_off_is_identical_to_v8(sim):
             assert c['digest'] == a['digest']                           # untouched hands identical
         changed += c['digest'] != a['digest']
     assert overrides > 0 and changed > 0
+
+
+@needs_cache
+def test_client_attributes_nested_large_open_action_to_correct_layer(sim):
+    from poker.postflop_guards import PostflopGuardPolicy
+    from poker.fish_preflop import FishPreflop
+    from scripts.openpoker_client import decision, policy_layer, core_policy
+    S, saved, _ = sim
+    game, o = _game_to_hero([6, 'fold'], hero=4)
+    fish = S.build_v8(saved)
+    policy = LargeOpenDefense(PostflopGuardPolicy(fish), _table('call'), only_unlearned=False)
+    assert policy_layer(policy, FishPreflop) is fish
+    assert core_policy(policy) is fish.inner
+    top = max(game.bets)
+    hi = game.stacks[o.position] + game.bets[o.position]
+    lo = min(hi, top + max(2, game.raise_size))
+    snapshot = dict(table_id='test-table', hand_id='test-hand', dealer_seat=5,
+                    big_blind=20, pot=o.pot * 10, board=[], actor_seat=o.player,
+                    seats=[dict(seat=game.order[i], in_hand=True, folded=not game.active[i],
+                                stack=game.stacks[i] * 10, bet=game.bets[i] * 10)
+                           for i in range(6)],
+                    hero=dict(seat=o.player, hole_cards=list(o.hole), turn_token='test',
+                              valid_actions=[dict(action='fold'), dict(action='call', amount=o.call * 10),
+                                             dict(action='raise', min=lo * 10, max=hi * 10)]))
+    result = decision(snapshot, policy, tuple(game.history), history_complete=True)
+    assert result['action'] == 'call'
+    assert decision.last['decision_source'] == 'large_open_policy'
+    assert policy.overrides == 1 and fish.overrides == 0

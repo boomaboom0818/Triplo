@@ -53,6 +53,7 @@ from poker.opponent_ranges import (ProfileRangeModel, PublicHand, RangeObservati
                                    file_sha256, fit_book)
 from poker.rule_opponents import chen
 from poker.postflop_guards import PostflopGuardPolicy, RECOMMENDED_GUARD_CONFIG
+from poker.large_open import LargeOpenDefense, LargeOpenTable
 from scripts.fish_field_benchmark import EXTRA_ARMS, FIELDS, REG_BB, calibrate, deal
 from scripts.v6_field_benchmark import ARM_PRESETS, build_policy, hero_act_v5fast
 
@@ -66,7 +67,7 @@ SOURCES = ('poker/opponent_ranges.py', 'poker/equity_policy.py', 'poker/equity_p
            'poker/river_solver_fallback.py', 'poker/calibrated_river_solver.py', 'poker/fish_preflop.py',
            'poker/nocode_model.py', 'poker/history_cfr.py', 'poker/fast_game.py',
     'scripts/fish_field_benchmark.py', 'scripts/v6_field_benchmark.py', 'scripts/range_profile_benchmark.py',
-    'poker/postflop_guards.py')
+    'poker/postflop_guards.py', 'poker/large_open.py')
 
 
 def _u(*parts):
@@ -286,11 +287,18 @@ def main():
     ap.add_argument('--sparse-deals', type=int, default=20, help='training deals per field for rp_sparse')
     ap.add_argument('--fields', nargs='+', default=['fish4_reg1', 'fish3_reg2', 'fish2_reg3'])
     ap.add_argument('--arms', nargs='+', default=['v8', 'rp', 'rp_neutral'],
-                    choices=['v8', 'rp', 'rp_pre', 'rp_post', 'rp_sparse', 'rp_neutral', 'guards', 'rp_guards'])
+                    choices=['v8', 'rp', 'rp_pre', 'rp_post', 'rp_sparse', 'rp_neutral',
+                             'guards', 'rp_guards', 'lo', 'all', 'all_off'])
     ap.add_argument('--book', type=Path, help='use this profile book instead of training (keys = styles)')
+    ap.add_argument('--large-open-table', type=Path, help='trained table required for lo/all/all_off arms')
     ap.add_argument('--replay', type=int, default=16, help='deals per field replayed to check determinism')
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
+    if args.arms[0] != 'v8':
+        ap.error('first arm must be v8')
+    if any(a in args.arms for a in ('lo', 'all', 'all_off')) and args.large_open_table is None:
+        ap.error('lo/all/all_off require --large-open-table')
+    large_table = LargeOpenTable.load(args.large_open_table) if args.large_open_table else None
     t0 = perf_counter()
     cache_sha = file_sha256(args.cache)
     saved = json.loads(args.cache.read_text())['policy']
@@ -313,9 +321,13 @@ def main():
     heroes, models = {}, {}
     for arm in args.arms:
         heroes[arm] = build_hero(saved)
-        if arm in ('guards', 'rp_guards'):
-            heroes[arm] = PostflopGuardPolicy(heroes[arm], config=RECOMMENDED_GUARD_CONFIG)
-        if arm in ('v8', 'guards'):
+        if arm in ('guards', 'rp_guards', 'all', 'all_off'):
+            from poker.postflop_guards import PostflopGuardConfig
+            config = PostflopGuardConfig() if arm == 'all_off' else RECOMMENDED_GUARD_CONFIG
+            heroes[arm] = PostflopGuardPolicy(heroes[arm], config=config)
+        if arm in ('lo', 'all', 'all_off'):
+            heroes[arm] = LargeOpenDefense(heroes[arm], large_table, z=2.0, enabled=arm != 'all_off')
+        if arm in ('v8', 'guards', 'lo', 'all_off'):
             models[arm] = None
             continue
         book = books['rp_sparse' if arm == 'rp_sparse' else 'rp_neutral' if arm == 'rp_neutral' else 'rp']
@@ -326,6 +338,8 @@ def main():
     report = dict(args={k: str(v) for k, v in vars(args).items()}, cache_sha256=cache_sha,
                   sources={p: file_sha256(REPO / p) for p in SOURCES}, measured=measured,
                   reg_mix=REG_MIX, books={k: b.to_json() for k, b in books.items()}, fields={})
+    if args.large_open_table:
+        report['large_open_table_sha256'] = file_sha256(args.large_open_table)
     for f_idx, field in enumerate(args.fields):
         rows = []
         tf = perf_counter()
