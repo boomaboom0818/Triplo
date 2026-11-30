@@ -25,6 +25,10 @@ Arms: ``v8`` (baseline, v8-fast exactly as fish_field_benchmark's ``v8_fast``),
 ``rp`` (profiles), ``rp_pre`` / ``rp_post`` (preflop / postflop parts only),
 ``rp_sparse`` (profiles fitted from ``--sparse-deals`` training deals), and
 ``rp_neutral`` (an empty profile book: must reproduce v8 exactly).
+Pairs: ``rp_guards`` (ranges + postflop guards), ``lo_rp`` (large-open defense
++ ranges), ``lo_guards`` (large-open defense + guards). Large-open arms require
+``--large-open-table`` and use its frozen z=2 gate. Component usage counts include
+the deterministic replay checks as well as evaluation hands.
 
 Runs in one process (no fork on Windows; ~2 GB with the preflop-only cache).
 
@@ -288,7 +292,7 @@ def main():
     ap.add_argument('--fields', nargs='+', default=['fish4_reg1', 'fish3_reg2', 'fish2_reg3'])
     ap.add_argument('--arms', nargs='+', default=['v8', 'rp', 'rp_neutral'],
                     choices=['v8', 'rp', 'rp_pre', 'rp_post', 'rp_sparse', 'rp_neutral',
-                             'guards', 'rp_guards', 'lo', 'all', 'all_off'])
+                             'guards', 'rp_guards', 'lo', 'lo_rp', 'lo_guards', 'all', 'all_off'])
     ap.add_argument('--book', type=Path, help='use this profile book instead of training (keys = styles)')
     ap.add_argument('--large-open-table', type=Path, help='trained table required for lo/all/all_off arms')
     ap.add_argument('--replay', type=int, default=16, help='deals per field replayed to check determinism')
@@ -296,8 +300,8 @@ def main():
     args = ap.parse_args()
     if args.arms[0] != 'v8':
         ap.error('first arm must be v8')
-    if any(a in args.arms for a in ('lo', 'all', 'all_off')) and args.large_open_table is None:
-        ap.error('lo/all/all_off require --large-open-table')
+    if any(a in args.arms for a in ('lo', 'lo_rp', 'lo_guards', 'all', 'all_off')) and args.large_open_table is None:
+        ap.error('large-open arms require --large-open-table')
     large_table = LargeOpenTable.load(args.large_open_table) if args.large_open_table else None
     t0 = perf_counter()
     cache_sha = file_sha256(args.cache)
@@ -321,13 +325,13 @@ def main():
     heroes, models = {}, {}
     for arm in args.arms:
         heroes[arm] = build_hero(saved)
-        if arm in ('guards', 'rp_guards', 'all', 'all_off'):
+        if arm in ('guards', 'rp_guards', 'lo_guards', 'all', 'all_off'):
             from poker.postflop_guards import PostflopGuardConfig
             config = PostflopGuardConfig() if arm == 'all_off' else RECOMMENDED_GUARD_CONFIG
             heroes[arm] = PostflopGuardPolicy(heroes[arm], config=config)
-        if arm in ('lo', 'all', 'all_off'):
+        if arm in ('lo', 'lo_rp', 'lo_guards', 'all', 'all_off'):
             heroes[arm] = LargeOpenDefense(heroes[arm], large_table, z=2.0, enabled=arm != 'all_off')
-        if arm in ('v8', 'guards', 'lo', 'all_off'):
+        if arm in ('v8', 'guards', 'lo', 'lo_guards', 'all_off'):
             models[arm] = None
             continue
         book = books['rp_sparse' if arm == 'rp_sparse' else 'rp_neutral' if arm == 'rp_neutral' else 'rp']
@@ -379,6 +383,20 @@ def main():
         pooled[arm] = summarize(rows, base, arm)
     report['pooled_equal_weight'] = pooled
     report['model_uses'] = {arm: m.used for arm, m in models.items() if m is not None}
+    report['component_usage'] = {}
+    report['component_usage_includes_replays'] = True
+    for arm, hero in heroes.items():
+        counts = {}
+        layer = hero
+        while layer is not None:
+            if isinstance(layer, LargeOpenDefense):
+                counts['large_open_overrides'] = layer.overrides
+            elif isinstance(layer, PostflopGuardPolicy):
+                counts['postflop_guard_overrides'] = layer.guard_overrides
+            elif isinstance(layer, FishPreflop):
+                counts['fish_preflop_overrides'] = layer.overrides
+            layer = getattr(layer, 'inner', None)
+        report['component_usage'][arm] = counts
     report['elapsed_s'] = round(perf_counter() - t0, 1)
     args.out.write_text(json.dumps(report))
     digest = sha256(json.dumps([[r[a] for a in args.arms] for f in report['fields'].values() for r in f['rows']]).encode())
