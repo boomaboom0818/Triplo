@@ -48,7 +48,7 @@ $launchMutex = [Threading.Mutex]::new($false, 'Local\TriploOpenPokerLaunch')
 if (-not $launchMutex.WaitOne(0)) { throw 'Another OpenPoker launch is in progress.' }
 $previousKey = $env:OPEN_POKER_API_KEY
 try {
-    $existing = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '(?i)python(?:\.exe)?"?\s+-u\s+-m\s+scripts\.openpoker_client\b' })
+    $existing = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '(?i)python(?:\.exe)?"?\s+"?-u"?\s+"?-m"?\s+"?scripts\.openpoker_client"?(?:\s|$)' })
     if ($existing.Count) { throw ('OpenPoker client already running: ' + ($existing.ProcessId -join ', ')) }
     if ($KeyFile) { $env:OPEN_POKER_API_KEY = (Get-Content -LiteralPath $KeyFile -Raw).Trim() }
     if (-not $env:OPEN_POKER_API_KEY) { throw 'Set OPEN_POKER_API_KEY or provide a private KeyFile.' }

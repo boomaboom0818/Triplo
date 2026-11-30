@@ -5,7 +5,7 @@ $run = Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json
 $logPath = Join-Path $run.run_directory 'session.jsonl'
 # Match the exact run log argument, as well as the Python module, before stopping anything.
 $owned = @(Get-CimInstance Win32_Process | Where-Object {
-    $_.CommandLine -match '(?i)python(?:\.exe)?"?\s+-u\s+-m\s+scripts\.openpoker_client\b' -and
+    $_.CommandLine -match '(?i)python(?:\.exe)?"?\s+"?-u"?\s+"?-m"?\s+"?scripts\.openpoker_client"?(?:\s|$)' -and
     $_.CommandLine.Contains($logPath)
 })
 foreach ($process in $owned) {
