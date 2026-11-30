@@ -136,8 +136,10 @@ def _tree_input(o, baseline):
     return oop, (3 if hero == oop else 1), o.pot - context.bets[opponent], o.call, 'call'
 
 
-def propose(o, baseline):
-    """Return (action, diagnostics) for an eligible fallback decision, else None."""
+def propose(o, baseline, model='v3'):
+    """Return (action, diagnostics) for an eligible fallback decision, else None.
+
+    ``model`` selects the public range model (default v3; see ``opponent_ranges``)."""
     inputs = _tree_input(o, baseline)
     if inputs is None:
         return None
@@ -148,7 +150,7 @@ def propose(o, baseline):
     # The solved tree itself accounts for checking and betting on the river.
     # Start from both players' public priors before those actions.
     start = replace(o, history=tuple(h for h in o.history if h[2] < 3))
-    first, second = opponent_ranges(start, tuple(sorted(board)), board, (oop, ip), 'v3')
+    first, second = opponent_ranges(start, tuple(sorted(board)), board, (oop, ip), model)
     hands = first[0]
     mass = [np.asarray([b-a for a, b in pairwise((0.,) + r[1])], dtype=np.float64)
             / r[2] for r in (first, second)]

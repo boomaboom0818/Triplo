@@ -1,0 +1,138 @@
+{
+  "schema": "opponent-ranges-v1",
+  "sources": {
+    "session": "runs\\range-snapshot\\session.jsonl",
+    "session_sha256": "7b4d2c41959cc6feaabd29a76041a1f2af8f5a47a99e8a2680fd08dce53071c6",
+    "trace": "runs\\range-snapshot\\trace.jsonl",
+    "trace_sha256": "03e36818e6c2d657d3dfa50fe4e59bdd075c375fdccf8ab52efd4a69593050eb",
+    "module_sha256": "f1f61a8e60b06cc028464af4ffa3e2ac63ffb1622ec208b91b9fcef9e4c659af"
+  },
+  "parse": {
+    "results": 3521,
+    "duplicates": 0,
+    "no_names": 0,
+    "hands": 3521
+  },
+  "split": {
+    "train": [
+      2112,
+      1795888132.9462736,
+      1795995539.5915568
+    ],
+    "select": [
+      704,
+      1795995579.224229,
+      1796027651.7947733
+    ],
+    "test": [
+      705,
+      1796027695.0315168,
+      1796056717.7600772
+    ]
+  },
+  "players_train": 219,
+  "select_preflop": {
+    "0.0": {
+      "n": 646,
+      "v3": -6.8894,
+      "profile": -6.8894,
+      "gain_per_hand": 0.0
+    },
+    "0.25": {
+      "n": 646,
+      "v3": -6.8894,
+      "profile": -6.8714,
+      "gain_per_hand": 0.018
+    },
+    "0.5": {
+      "n": 646,
+      "v3": -6.8894,
+      "profile": -6.8566,
+      "gain_per_hand": 0.0327
+    },
+    "0.75": {
+      "n": 646,
+      "v3": -6.8894,
+      "profile": -6.8447,
+      "gain_per_hand": 0.0447
+    },
+    "1.0": {
+      "n": 646,
+      "v3": -6.8894,
+      "profile": -6.8352,
+      "gain_per_hand": 0.0541
+    }
+  },
+  "alpha_max_selected": 1.0,
+  "select_lines": {
+    "20.0": {
+      "n": 2674,
+      "logloss_population": 1.4564,
+      "logloss_profile": 1.4463
+    },
+    "50.0": {
+      "n": 2674,
+      "logloss_population": 1.4564,
+      "logloss_profile": 1.4448
+    },
+    "100.0": {
+      "n": 2674,
+      "logloss_population": 1.4564,
+      "logloss_profile": 1.4477
+    }
+  },
+  "lines_k_selected": 50.0,
+  "test": {
+    "preflop": {
+      "0.0": {
+        "n": 631,
+        "v3": -6.8659,
+        "profile": -6.8659,
+        "gain_per_hand": 0.0
+      },
+      "0.25": {
+        "n": 631,
+        "v3": -6.8659,
+        "profile": -6.8506,
+        "gain_per_hand": 0.0153
+      },
+      "0.5": {
+        "n": 631,
+        "v3": -6.8659,
+        "profile": -6.8385,
+        "gain_per_hand": 0.0274
+      },
+      "0.75": {
+        "n": 631,
+        "v3": -6.8659,
+        "profile": -6.8293,
+        "gain_per_hand": 0.0365
+      },
+      "1.0": {
+        "n": 631,
+        "v3": -6.8659,
+        "profile": -6.8229,
+        "gain_per_hand": 0.043
+      }
+    },
+    "full_range": {
+      "0.0": {
+        "n": 127,
+        "v3": -6.6385,
+        "profile": -6.6385,
+        "gain_per_hand": 0.0
+      },
+      "1.0": {
+        "n": 127,
+        "v3": -6.6385,
+        "profile": -6.5905,
+        "gain_per_hand": 0.048
+      }
+    },
+    "lines": {
+      "n": 2240,
+      "logloss_population": 1.3773,
+      "logloss_profile": 1.3755
+    }
+  }
+}

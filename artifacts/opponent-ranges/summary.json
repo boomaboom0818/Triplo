@@ -1,0 +1,1453 @@
+{
+ "screen-1024": {
+  "file": "runs/range-bench/screen-1024.json",
+  "sha256": "110f824f907f6b524f1be4ca6706893fd409e1a8e6dd80e40c1b6dacc140c196",
+  "args": {
+   "cache": "runs\\range-snapshot\\playable-preflop.json",
+   "deals": "1024",
+   "seed": "730000000",
+   "train_seed": "40000000",
+   "train_deals": "600",
+   "sparse_deals": "20",
+   "fields": "['fish4_reg1', 'fish3_reg2', 'fish2_reg3']",
+   "arms": "['v8', 'rp', 'rp_pre', 'rp_post', 'rp_sparse', 'rp_neutral']",
+   "book": "None",
+   "replay": "16",
+   "out": "runs\\range-bench\\screen-1024.json"
+  },
+  "cache_sha256": "fcdfbbeff5e3f7f08184f80c5bf9a5bbda9b81319bfad2f721a9692d87a7d650",
+  "sources": {
+   "poker/opponent_ranges.py": "f1f61a8e60b06cc028464af4ffa3e2ac63ffb1622ec208b91b9fcef9e4c659af",
+   "poker/equity_policy.py": "0f076c5c2e6882db2692d349212f61204bfd608401f1e9fee48dcb30778fcf8a",
+   "poker/equity_pricing.py": "f6719cc933cc82c7250b0fdc486d6dff0cedf5feeccf13815643911199527680",
+   "poker/river_solver_fallback.py": "df5776c59ced8f3c630fa3016e04b45afc8e69a1301253b7ac138a3ad196ef09",
+   "poker/calibrated_river_solver.py": "6bfa094d87e8df8143813590dcfd41c64843c48acb71ad1944545c08df453948",
+   "poker/fish_preflop.py": "792ac886ec8832b06fe61516d74af97b0fb1a3f9703734300bbd352bc3f80a5f",
+   "poker/nocode_model.py": "e6ad80bf2d900df8004092006d395d439ecbda1d8d3135c99b22b146c7bfa8de",
+   "poker/history_cfr.py": "a67381d21a2cfd7c6cccbef6f5c504848e84e7aecd1f11ac0bd3c4a2e6ce8e0e",
+   "poker/fast_game.py": "baff4fec8109be59d24aa7e7b403a1b1ee4edf26f330f23d8540396cb717b16d",
+   "scripts/fish_field_benchmark.py": "770f3d582b4f2674e47efcd0cf8bc38901ed8d0d580cfe510c46475d8cca9d8c",
+   "scripts/v6_field_benchmark.py": "f89267d817118cad3462891bbf8a87d7ebee5498af9cb9f8ee6508bf4ad5a932",
+   "scripts/range_profile_benchmark.py": "db682d7823912c9c637785fbeb164b80163835218efd113ef150644ea017ce7c"
+  },
+  "measured": {
+   "fish": [
+    0.0546,
+    0.4374
+   ],
+   "reg": [
+    0.3906,
+    0.3527
+   ]
+  },
+  "per_field": {
+   "fish4_reg1": {
+    "v8_abs": {
+     "bb100": 293.51,
+     "ci95": [
+      149.6,
+      437.41
+     ],
+     "n": 1024
+    },
+    "replay_identical": true,
+    "replay_checked": 96,
+    "illegal": 0,
+    "arms": {
+     "rp": {
+      "delta": {
+       "bb100": 1.46,
+       "ci95": [
+        -62.57,
+        65.5
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 4.59,
+       "ci95": [
+        -13.21,
+        22.39
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 53,
+       "sum_bb": 37.0
+      },
+      "small_pot": {
+       "n": 971,
+       "sum_bb": -22.0
+      },
+      "changed_hands": 19
+     },
+     "rp_pre": {
+      "delta": {
+       "bb100": 18.07,
+       "ci95": [
+        -39.4,
+        75.53
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 6.93,
+       "ci95": [
+        -15.08,
+        28.95
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 54,
+       "sum_bb": 135.0
+      },
+      "small_pot": {
+       "n": 970,
+       "sum_bb": 50.0
+      },
+      "changed_hands": 25
+     },
+     "rp_post": {
+      "delta": {
+       "bb100": 25.98,
+       "ci95": [
+        -25.08,
+        77.03
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 6.98,
+       "ci95": [
+        -5.66,
+        19.63
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 53,
+       "sum_bb": 279.5
+      },
+      "small_pot": {
+       "n": 971,
+       "sum_bb": -13.5
+      },
+      "changed_hands": 7
+     },
+     "rp_sparse": {
+      "delta": {
+       "bb100": -20.12,
+       "ci95": [
+        -45.85,
+        5.62
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": -10.11,
+       "ci95": [
+        -27.28,
+        7.07
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 52,
+       "sum_bb": -151.5
+      },
+      "small_pot": {
+       "n": 972,
+       "sum_bb": -54.5
+      },
+      "changed_hands": 26
+     },
+     "rp_neutral": {
+      "delta": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 52,
+       "sum_bb": 0.0
+      },
+      "small_pot": {
+       "n": 972,
+       "sum_bb": 0.0
+      },
+      "changed_hands": 0
+     }
+    }
+   },
+   "fish3_reg2": {
+    "v8_abs": {
+     "bb100": 205.81,
+     "ci95": [
+      37.9,
+      373.72
+     ],
+     "n": 1024
+    },
+    "replay_identical": true,
+    "replay_checked": 96,
+    "illegal": 0,
+    "arms": {
+     "rp": {
+      "delta": {
+       "bb100": -7.08,
+       "ci95": [
+        -31.77,
+        17.61
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 4.83,
+       "ci95": [
+        -10.55,
+        20.22
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 49,
+       "sum_bb": -179.5
+      },
+      "small_pot": {
+       "n": 975,
+       "sum_bb": 107.0
+      },
+      "changed_hands": 18
+     },
+     "rp_pre": {
+      "delta": {
+       "bb100": 15.38,
+       "ci95": [
+        -17.8,
+        48.56
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 8.15,
+       "ci95": [
+        -0.89,
+        17.2
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 47,
+       "sum_bb": 79.5
+      },
+      "small_pot": {
+       "n": 977,
+       "sum_bb": 78.0
+      },
+      "changed_hands": 14
+     },
+     "rp_post": {
+      "delta": {
+       "bb100": 20.56,
+       "ci95": [
+        -12.8,
+        53.91
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 12.21,
+       "ci95": [
+        0.23,
+        24.19
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 46,
+       "sum_bb": 85.5
+      },
+      "small_pot": {
+       "n": 978,
+       "sum_bb": 125.0
+      },
+      "changed_hands": 12
+     },
+     "rp_sparse": {
+      "delta": {
+       "bb100": 15.38,
+       "ci95": [
+        -23.73,
+        54.49
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 14.26,
+       "ci95": [
+        0.85,
+        27.67
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 47,
+       "sum_bb": -4.5
+      },
+      "small_pot": {
+       "n": 977,
+       "sum_bb": 162.0
+      },
+      "changed_hands": 16
+     },
+     "rp_neutral": {
+      "delta": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 46,
+       "sum_bb": 0.0
+      },
+      "small_pot": {
+       "n": 978,
+       "sum_bb": 0.0
+      },
+      "changed_hands": 0
+     }
+    }
+   },
+   "fish2_reg3": {
+    "v8_abs": {
+     "bb100": -46.73,
+     "ci95": [
+      -183.38,
+      89.93
+     ],
+     "n": 1024
+    },
+    "replay_identical": true,
+    "replay_checked": 96,
+    "illegal": 0,
+    "arms": {
+     "rp": {
+      "delta": {
+       "bb100": -25.59,
+       "ci95": [
+        -83.78,
+        32.61
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": -9.57,
+       "ci95": [
+        -19.26,
+        0.12
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 31,
+       "sum_bb": -212.5
+      },
+      "small_pot": {
+       "n": 993,
+       "sum_bb": -49.5
+      },
+      "changed_hands": 18
+     },
+     "rp_pre": {
+      "delta": {
+       "bb100": -25.0,
+       "ci95": [
+        -82.84,
+        32.84
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": -6.98,
+       "ci95": [
+        -16.12,
+        2.16
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 30,
+       "sum_bb": -243.0
+      },
+      "small_pot": {
+       "n": 994,
+       "sum_bb": -13.0
+      },
+      "changed_hands": 15
+     },
+     "rp_post": {
+      "delta": {
+       "bb100": -11.72,
+       "ci95": [
+        -51.91,
+        28.47
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 3.66,
+       "ci95": [
+        -5.89,
+        13.22
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 28,
+       "sum_bb": -110.5
+      },
+      "small_pot": {
+       "n": 996,
+       "sum_bb": -9.5
+      },
+      "changed_hands": 9
+     },
+     "rp_sparse": {
+      "delta": {
+       "bb100": -3.47,
+       "ci95": [
+        -58.83,
+        51.9
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 2.05,
+       "ci95": [
+        -9.65,
+        13.76
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 29,
+       "sum_bb": -41.0
+      },
+      "small_pot": {
+       "n": 995,
+       "sum_bb": 5.5
+      },
+      "changed_hands": 14
+     },
+     "rp_neutral": {
+      "delta": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 1024
+      },
+      "delta_capped50": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 1024
+      },
+      "big_pot": {
+       "n": 28,
+       "sum_bb": 0.0
+      },
+      "small_pot": {
+       "n": 996,
+       "sum_bb": 0.0
+      },
+      "changed_hands": 0
+     }
+    }
+   }
+  },
+  "pooled_equal_weight": {
+   "rp": {
+    "abs": {
+     "bb100": 140.46,
+     "ci95": [
+      50.38,
+      230.55
+     ],
+     "n": 3072
+    },
+    "delta": {
+     "bb100": -10.4,
+     "ci95": [
+      -40.39,
+      19.59
+     ],
+     "n": 3072
+    },
+    "delta_capped50": {
+     "bb100": -0.05,
+     "ci95": [
+      -8.53,
+      8.43
+     ],
+     "n": 3072
+    },
+    "big_pot": {
+     "n": 133,
+     "sum_bb": -355.0
+    },
+    "small_pot": {
+     "n": 2939,
+     "sum_bb": 35.5
+    },
+    "changed_hands": 55
+   },
+   "rp_pre": {
+    "abs": {
+     "bb100": 153.68,
+     "ci95": [
+      66.74,
+      240.62
+     ],
+     "n": 3072
+    },
+    "delta": {
+     "bb100": 2.82,
+     "ci95": [
+      -26.52,
+      32.16
+     ],
+     "n": 3072
+    },
+    "delta_capped50": {
+     "bb100": 2.7,
+     "ci95": [
+      -5.8,
+      11.2
+     ],
+     "n": 3072
+    },
+    "big_pot": {
+     "n": 131,
+     "sum_bb": -28.5
+    },
+    "small_pot": {
+     "n": 2941,
+     "sum_bb": 115.0
+    },
+    "changed_hands": 54
+   },
+   "rp_post": {
+    "abs": {
+     "bb100": 162.47,
+     "ci95": [
+      74.76,
+      250.17
+     ],
+     "n": 3072
+    },
+    "delta": {
+     "bb100": 11.6,
+     "ci95": [
+      -12.74,
+      35.95
+     ],
+     "n": 3072
+    },
+    "delta_capped50": {
+     "bb100": 7.62,
+     "ci95": [
+      1.0,
+      14.24
+     ],
+     "n": 3072
+    },
+    "big_pot": {
+     "n": 127,
+     "sum_bb": 254.5
+    },
+    "small_pot": {
+     "n": 2945,
+     "sum_bb": 102.0
+    },
+    "changed_hands": 28
+   },
+   "rp_sparse": {
+    "abs": {
+     "bb100": 148.13,
+     "ci95": [
+      63.64,
+      232.62
+     ],
+     "n": 3072
+    },
+    "delta": {
+     "bb100": -2.73,
+     "ci95": [
+      -26.9,
+      21.43
+     ],
+     "n": 3072
+    },
+    "delta_capped50": {
+     "bb100": 2.07,
+     "ci95": [
+      -6.18,
+      10.32
+     ],
+     "n": 3072
+    },
+    "big_pot": {
+     "n": 128,
+     "sum_bb": -197.0
+    },
+    "small_pot": {
+     "n": 2944,
+     "sum_bb": 113.0
+    },
+    "changed_hands": 56
+   },
+   "rp_neutral": {
+    "abs": {
+     "bb100": 150.86,
+     "ci95": [
+      64.09,
+      237.64
+     ],
+     "n": 3072
+    },
+    "delta": {
+     "bb100": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n": 3072
+    },
+    "delta_capped50": {
+     "bb100": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n": 3072
+    },
+    "big_pot": {
+     "n": 126,
+     "sum_bb": 0.0
+    },
+    "small_pot": {
+     "n": 2946,
+     "sum_bb": 0.0
+    },
+    "changed_hands": 0
+   }
+  },
+  "live_mix_weighted_excl_fish5": {
+   "rp": {
+    "bb100": -4.35,
+    "ci95": [
+     -38.33,
+     29.63
+    ]
+   },
+   "rp_pre": {
+    "bb100": 13.36,
+    "ci95": [
+     -18.89,
+     45.61
+    ]
+   },
+   "rp_post": {
+    "bb100": 20.58,
+    "ci95": [
+     -8.68,
+     49.84
+    ]
+   },
+   "rp_sparse": {
+    "bb100": -3.94,
+    "ci95": [
+     -25.21,
+     17.33
+    ]
+   },
+   "rp_neutral": {
+    "bb100": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "model_uses": {
+   "rp": 3230,
+   "rp_pre": 3090,
+   "rp_post": 2508,
+   "rp_sparse": 3192,
+   "rp_neutral": 0
+  },
+  "elapsed_s": 167.3
+ },
+ "confirm-8192": {
+  "file": "runs/range-bench/confirm-8192.json",
+  "sha256": "08791d0dd0961ca12b0d53cd6666f59340730113acf28d964ee9956d0a43e428",
+  "args": {
+   "cache": "runs\\range-snapshot\\playable-preflop.json",
+   "deals": "8192",
+   "seed": "761000000",
+   "train_seed": "40000000",
+   "train_deals": "600",
+   "sparse_deals": "20",
+   "fields": "['fish4_reg1', 'fish3_reg2', 'fish2_reg3']",
+   "arms": "['v8', 'rp', 'rp_pre', 'rp_post', 'rp_neutral']",
+   "book": "runs\\range-bench\\book-sim-screen.json",
+   "replay": "32",
+   "out": "runs\\range-bench\\confirm-8192.json"
+  },
+  "cache_sha256": "fcdfbbeff5e3f7f08184f80c5bf9a5bbda9b81319bfad2f721a9692d87a7d650",
+  "sources": {
+   "poker/opponent_ranges.py": "f1f61a8e60b06cc028464af4ffa3e2ac63ffb1622ec208b91b9fcef9e4c659af",
+   "poker/equity_policy.py": "0f076c5c2e6882db2692d349212f61204bfd608401f1e9fee48dcb30778fcf8a",
+   "poker/equity_pricing.py": "f6719cc933cc82c7250b0fdc486d6dff0cedf5feeccf13815643911199527680",
+   "poker/river_solver_fallback.py": "df5776c59ced8f3c630fa3016e04b45afc8e69a1301253b7ac138a3ad196ef09",
+   "poker/calibrated_river_solver.py": "6bfa094d87e8df8143813590dcfd41c64843c48acb71ad1944545c08df453948",
+   "poker/fish_preflop.py": "792ac886ec8832b06fe61516d74af97b0fb1a3f9703734300bbd352bc3f80a5f",
+   "poker/nocode_model.py": "e6ad80bf2d900df8004092006d395d439ecbda1d8d3135c99b22b146c7bfa8de",
+   "poker/history_cfr.py": "a67381d21a2cfd7c6cccbef6f5c504848e84e7aecd1f11ac0bd3c4a2e6ce8e0e",
+   "poker/fast_game.py": "baff4fec8109be59d24aa7e7b403a1b1ee4edf26f330f23d8540396cb717b16d",
+   "scripts/fish_field_benchmark.py": "770f3d582b4f2674e47efcd0cf8bc38901ed8d0d580cfe510c46475d8cca9d8c",
+   "scripts/v6_field_benchmark.py": "f89267d817118cad3462891bbf8a87d7ebee5498af9cb9f8ee6508bf4ad5a932",
+   "scripts/range_profile_benchmark.py": "db682d7823912c9c637785fbeb164b80163835218efd113ef150644ea017ce7c"
+  },
+  "measured": {
+   "fish": [
+    0.0546,
+    0.4374
+   ],
+   "reg": [
+    0.3906,
+    0.3527
+   ]
+  },
+  "per_field": {
+   "fish4_reg1": {
+    "v8_abs": {
+     "bb100": 180.35,
+     "ci95": [
+      122.35,
+      238.35
+     ],
+     "n": 8192
+    },
+    "replay_identical": true,
+    "replay_checked": 160,
+    "illegal": 0,
+    "arms": {
+     "rp": {
+      "delta": {
+       "bb100": 11.71,
+       "ci95": [
+        -0.51,
+        23.94
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 6.41,
+       "ci95": [
+        -0.88,
+        13.71
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 434,
+       "sum_bb": 992.5
+      },
+      "small_pot": {
+       "n": 7758,
+       "sum_bb": -33.0
+      },
+      "changed_hands": 181
+     },
+     "rp_pre": {
+      "delta": {
+       "bb100": 5.21,
+       "ci95": [
+        -8.77,
+        19.18
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 3.0,
+       "ci95": [
+        -3.49,
+        9.48
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 429,
+       "sum_bb": 427.5
+      },
+      "small_pot": {
+       "n": 7763,
+       "sum_bb": -1.0
+      },
+      "changed_hands": 163
+     },
+     "rp_post": {
+      "delta": {
+       "bb100": 10.19,
+       "ci95": [
+        -5.93,
+        26.3
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 6.21,
+       "ci95": [
+        -0.0,
+        12.43
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 428,
+       "sum_bb": 895.0
+      },
+      "small_pot": {
+       "n": 7764,
+       "sum_bb": -60.5
+      },
+      "changed_hands": 92
+     },
+     "rp_neutral": {
+      "delta": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 415,
+       "sum_bb": 0.0
+      },
+      "small_pot": {
+       "n": 7777,
+       "sum_bb": 0.0
+      },
+      "changed_hands": 0
+     }
+    }
+   },
+   "fish3_reg2": {
+    "v8_abs": {
+     "bb100": 94.78,
+     "ci95": [
+      48.76,
+      140.8
+     ],
+     "n": 8192
+    },
+    "replay_identical": true,
+    "replay_checked": 160,
+    "illegal": 0,
+    "arms": {
+     "rp": {
+      "delta": {
+       "bb100": -1.45,
+       "ci95": [
+        -10.66,
+        7.77
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 0.74,
+       "ci95": [
+        -5.66,
+        7.14
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 266,
+       "sum_bb": -103.0
+      },
+      "small_pot": {
+       "n": 7926,
+       "sum_bb": -15.5
+      },
+      "changed_hands": 161
+     },
+     "rp_pre": {
+      "delta": {
+       "bb100": 4.65,
+       "ci95": [
+        -4.23,
+        13.53
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 2.12,
+       "ci95": [
+        -3.78,
+        8.02
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 266,
+       "sum_bb": 387.0
+      },
+      "small_pot": {
+       "n": 7926,
+       "sum_bb": -6.0
+      },
+      "changed_hands": 142
+     },
+     "rp_post": {
+      "delta": {
+       "bb100": -2.95,
+       "ci95": [
+        -13.51,
+        7.61
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": -0.31,
+       "ci95": [
+        -5.68,
+        5.06
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 261,
+       "sum_bb": -99.5
+      },
+      "small_pot": {
+       "n": 7931,
+       "sum_bb": -142.0
+      },
+      "changed_hands": 89
+     },
+     "rp_neutral": {
+      "delta": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 254,
+       "sum_bb": 0.0
+      },
+      "small_pot": {
+       "n": 7938,
+       "sum_bb": 0.0
+      },
+      "changed_hands": 0
+     }
+    }
+   },
+   "fish2_reg3": {
+    "v8_abs": {
+     "bb100": 86.02,
+     "ci95": [
+      39.57,
+      132.48
+     ],
+     "n": 8192
+    },
+    "replay_identical": true,
+    "replay_checked": 160,
+    "illegal": 0,
+    "arms": {
+     "rp": {
+      "delta": {
+       "bb100": 1.67,
+       "ci95": [
+        -14.2,
+        17.55
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 1.19,
+       "ci95": [
+        -6.45,
+        8.83
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 217,
+       "sum_bb": 48.0
+      },
+      "small_pot": {
+       "n": 7975,
+       "sum_bb": 89.0
+      },
+      "changed_hands": 162
+     },
+     "rp_pre": {
+      "delta": {
+       "bb100": 7.09,
+       "ci95": [
+        -7.63,
+        21.81
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 1.86,
+       "ci95": [
+        -4.82,
+        8.54
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 210,
+       "sum_bb": 539.0
+      },
+      "small_pot": {
+       "n": 7982,
+       "sum_bb": 42.0
+      },
+      "changed_hands": 136
+     },
+     "rp_post": {
+      "delta": {
+       "bb100": 3.74,
+       "ci95": [
+        -7.78,
+        15.25
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 1.32,
+       "ci95": [
+        -4.86,
+        7.51
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 207,
+       "sum_bb": 364.0
+      },
+      "small_pot": {
+       "n": 7985,
+       "sum_bb": -58.0
+      },
+      "changed_hands": 86
+     },
+     "rp_neutral": {
+      "delta": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 8192
+      },
+      "delta_capped50": {
+       "bb100": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 8192
+      },
+      "big_pot": {
+       "n": 195,
+       "sum_bb": 0.0
+      },
+      "small_pot": {
+       "n": 7997,
+       "sum_bb": 0.0
+      },
+      "changed_hands": 0
+     }
+    }
+   }
+  },
+  "pooled_equal_weight": {
+   "rp": {
+    "abs": {
+     "bb100": 124.37,
+     "ci95": [
+      94.71,
+      154.02
+     ],
+     "n": 24576
+    },
+    "delta": {
+     "bb100": 3.98,
+     "ci95": [
+      -3.37,
+      11.33
+     ],
+     "n": 24576
+    },
+    "delta_capped50": {
+     "bb100": 2.78,
+     "ci95": [
+      -1.34,
+      6.9
+     ],
+     "n": 24576
+    },
+    "big_pot": {
+     "n": 917,
+     "sum_bb": 937.5
+    },
+    "small_pot": {
+     "n": 23659,
+     "sum_bb": 40.5
+    },
+    "changed_hands": 504
+   },
+   "rp_pre": {
+    "abs": {
+     "bb100": 126.04,
+     "ci95": [
+      96.29,
+      155.78
+     ],
+     "n": 24576
+    },
+    "delta": {
+     "bb100": 5.65,
+     "ci95": [
+      -1.73,
+      13.03
+     ],
+     "n": 24576
+    },
+    "delta_capped50": {
+     "bb100": 2.33,
+     "ci95": [
+      -1.35,
+      6.0
+     ],
+     "n": 24576
+    },
+    "big_pot": {
+     "n": 905,
+     "sum_bb": 1353.5
+    },
+    "small_pot": {
+     "n": 23671,
+     "sum_bb": 35.0
+    },
+    "changed_hands": 441
+   },
+   "rp_post": {
+    "abs": {
+     "bb100": 124.04,
+     "ci95": [
+      94.9,
+      153.18
+     ],
+     "n": 24576
+    },
+    "delta": {
+     "bb100": 3.66,
+     "ci95": [
+      -3.82,
+      11.14
+     ],
+     "n": 24576
+    },
+    "delta_capped50": {
+     "bb100": 2.41,
+     "ci95": [
+      -1.02,
+      5.84
+     ],
+     "n": 24576
+    },
+    "big_pot": {
+     "n": 896,
+     "sum_bb": 1159.5
+    },
+    "small_pot": {
+     "n": 23680,
+     "sum_bb": -260.5
+    },
+    "changed_hands": 267
+   },
+   "rp_neutral": {
+    "abs": {
+     "bb100": 120.39,
+     "ci95": [
+      91.25,
+      149.52
+     ],
+     "n": 24576
+    },
+    "delta": {
+     "bb100": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n": 24576
+    },
+    "delta_capped50": {
+     "bb100": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n": 24576
+    },
+    "big_pot": {
+     "n": 864,
+     "sum_bb": 0.0
+    },
+    "small_pot": {
+     "n": 23712,
+     "sum_bb": 0.0
+    },
+    "changed_hands": 0
+   }
+  },
+  "live_mix_weighted_excl_fish5": {
+   "rp": {
+    "bb100": 5.39,
+    "ci95": [
+     -1.95,
+     12.73
+    ]
+   },
+   "rp_pre": {
+    "bb100": 5.13,
+    "ci95": [
+     -2.87,
+     13.13
+    ]
+   },
+   "rp_post": {
+    "bb100": 4.18,
+    "ci95": [
+     -5.05,
+     13.41
+    ]
+   },
+   "rp_neutral": {
+    "bb100": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "model_uses": {
+   "rp": 24568,
+   "rp_pre": 23360,
+   "rp_post": 19028,
+   "rp_neutral": 0
+  },
+  "elapsed_s": 933.6
+ },
+ "live_validation": {
+  "schema": "opponent-ranges-v1",
+  "sources": {
+   "session": "runs\\range-snapshot\\session.jsonl",
+   "session_sha256": "7b4d2c41959cc6feaabd29a76041a1f2af8f5a47a99e8a2680fd08dce53071c6",
+   "trace": "runs\\range-snapshot\\trace.jsonl",
+   "trace_sha256": "03e36818e6c2d657d3dfa50fe4e59bdd075c375fdccf8ab52efd4a69593050eb",
+   "module_sha256": "f1f61a8e60b06cc028464af4ffa3e2ac63ffb1622ec208b91b9fcef9e4c659af"
+  },
+  "parse": {
+   "results": 3521,
+   "duplicates": 0,
+   "no_names": 0,
+   "hands": 3521
+  },
+  "split": {
+   "train": [
+    2112,
+    1795888132.9462736,
+    1795995539.5915568
+   ],
+   "select": [
+    704,
+    1795995579.224229,
+    1796027651.7947733
+   ],
+   "test": [
+    705,
+    1796027695.0315168,
+    1796056717.7600772
+   ]
+  },
+  "players_train": 219,
+  "select_preflop": {
+   "0.0": {
+    "n": 646,
+    "v3": -6.8894,
+    "profile": -6.8894,
+    "gain_per_hand": 0.0
+   },
+   "0.25": {
+    "n": 646,
+    "v3": -6.8894,
+    "profile": -6.8714,
+    "gain_per_hand": 0.018
+   },
+   "0.5": {
+    "n": 646,
+    "v3": -6.8894,
+    "profile": -6.8566,
+    "gain_per_hand": 0.0327
+   },
+   "0.75": {
+    "n": 646,
+    "v3": -6.8894,
+    "profile": -6.8447,
+    "gain_per_hand": 0.0447
+   },
+   "1.0": {
+    "n": 646,
+    "v3": -6.8894,
+    "profile": -6.8352,
+    "gain_per_hand": 0.0541
+   }
+  },
+  "alpha_max_selected": 1.0,
+  "select_lines": {
+   "20.0": {
+    "n": 2674,
+    "logloss_population": 1.4564,
+    "logloss_profile": 1.4463
+   },
+   "50.0": {
+    "n": 2674,
+    "logloss_population": 1.4564,
+    "logloss_profile": 1.4448
+   },
+   "100.0": {
+    "n": 2674,
+    "logloss_population": 1.4564,
+    "logloss_profile": 1.4477
+   }
+  },
+  "lines_k_selected": 50.0,
+  "test": {
+   "preflop": {
+    "0.0": {
+     "n": 631,
+     "v3": -6.8659,
+     "profile": -6.8659,
+     "gain_per_hand": 0.0
+    },
+    "0.25": {
+     "n": 631,
+     "v3": -6.8659,
+     "profile": -6.8506,
+     "gain_per_hand": 0.0153
+    },
+    "0.5": {
+     "n": 631,
+     "v3": -6.8659,
+     "profile": -6.8385,
+     "gain_per_hand": 0.0274
+    },
+    "0.75": {
+     "n": 631,
+     "v3": -6.8659,
+     "profile": -6.8293,
+     "gain_per_hand": 0.0365
+    },
+    "1.0": {
+     "n": 631,
+     "v3": -6.8659,
+     "profile": -6.8229,
+     "gain_per_hand": 0.043
+    }
+   },
+   "full_range": {
+    "0.0": {
+     "n": 127,
+     "v3": -6.6385,
+     "profile": -6.6385,
+     "gain_per_hand": 0.0
+    },
+    "1.0": {
+     "n": 127,
+     "v3": -6.6385,
+     "profile": -6.5905,
+     "gain_per_hand": 0.048
+    }
+   },
+   "lines": {
+    "n": 2240,
+    "logloss_population": 1.3773,
+    "logloss_profile": 1.3755
+   }
+  }
+ },
+ "checkpoint": {
+  "path": "runs/bot/pressure-fresh-001/base-guard.json (parent, read-only)",
+  "sha256": "d553036c8e2b5a4d7e590d15195486c6b2387fdfedb6ead19a8469261a9d7674"
+ },
+ "sim_book_sha256": "172de5f8327e0a23402e207aa2d33e8e458d9a388bb3904f55352e67c60f9e68"
+}
