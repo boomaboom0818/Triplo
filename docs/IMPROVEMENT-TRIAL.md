@@ -1,9 +1,8 @@
 # Triplo improvement trial (2026-11-30)
 
 Status: experimental, not deployed. Production remains v8-fast at `4795d19`
-with the existing 2,001,520-iteration checkpoint. The larger-open training
-candidate is a separate outstanding task; the results below cover opponent
-ranges, postflop guards, and their combination only.
+with the existing 2,001,520-iteration checkpoint. All three delegated
+implementations are complete and integrated on `experiment/triplo-improvements`.
 
 ## Implementation and review
 
@@ -23,6 +22,16 @@ ranges, postflop guards, and their combination only.
   or independent samples when several decisions share one hand.
 - Shown-card ratios across open sizes are heuristic signals. Selection bias
   need not cancel across sizing buckets.
+- Larger-open training: original commits `e053f0a` and `b0fb06d`, integrated
+  as `2396634` and `68ff4de`. A bounded Windows trainer scores actual 3/3.5/4 BB
+  decisions with baseline v8 postflop continuations. The original 40-minute run
+  scored roughly 70,000 counterfactual hands. Its fresh held-out confirmation
+  was +2.02 [-5.68, +9.71] live-mix-weighted BB/100 over 16,384 paired deals.
+  This does not establish a gain; the validation-selected context subset lost
+  on fresh seeds. Details: `docs/LARGE-OPEN-DEFENSE.md`.
+- `10660ae` wires `--large-open-table PATH` behind an absent-by-default flag,
+  corrects action-source counters for nested wrappers, and adds full-combination
+  and all-off arms to the paired benchmark. No trained checkpoint was modified.
 
 ## Fresh parent evaluation
 
@@ -87,5 +96,48 @@ already imported their modules. The change affects logging only; final-source
 sample replays check the recorded outcomes. Do not silently replace the source
 hashes recorded by the original runs.
 
-No experiment has been enabled on the running OpenPoker bot. Evaluate the
-larger-open candidate and its combinations separately before selecting a build.
+## Final same-deal comparison of all three changes
+
+All three implementations are integrated behind opt-in client flags. Final
+evaluation seed 881000000 is independent of the earlier runs. Each arm plays
+the same 4,096 deals in each of three fields (4 fish + 1 regular, 3 + 2, 2 + 3),
+for 12,288 paired deals per build. The regular mix and sticky-fish model match
+the preceding range-profile experiment. No setting was adjusted after seeing
+these results. The trained preflop table still assumes baseline postflop
+continuations: this is a composition test, not joint retraining.
+
+| Candidate vs v8-fast | Paired BB/100 [95% interval] | Changed deals |
+|---|---|---:|
+| Trained larger-open defense, z=2 | +6.45 [-5.76, +18.66] | 206 |
+| Opponent range profiles | +1.27 [-11.01, +13.54] | 231 |
+| Corrected postflop guard pair | +1.20 [-0.65, +3.05] | 103 |
+| All three together | +10.06 [-7.28, +27.41] | 520 |
+| All features off | 0.00 [0.00, 0.00] | 0 |
+
+**Conclusion: no candidate establishes an improvement in this final run.**
+The full combination's gain is concentrated in large pots (+1,291.5 BB across
+deals where either arm's absolute payoff is at least 50 BB), while the remaining
+deals lose 55 BB relative to v8. Its per-field results are +33.36, -9.94 and
++6.76 BB/100; the strong first-field result does not generalize across fields.
+Keep the candidates experimental and keep production on v8-fast.
+
+Validation:
+
+- 150 relevant tests pass, including the cache-backed fish-benchmark equivalence
+  test, default-off adapter identity, and nested client diagnostics.
+- All-off control changes zero actions/outcomes across all 12,288 deals.
+- No illegal actions; 288 in-run deterministic replay outcomes match.
+- A final review corrected the large-open depth gate: count hero's posted blind,
+  not the amount owed, when checking effective chips behind. Three boundary tests
+  cover non-blind, small-blind and big-blind hero seats. The correction affects
+  short stacks outside the 250 BB hero evaluation; 288 final-source sample replay
+  outcomes match the long run exactly. Original source hashes remain recorded.
+
+Committed evidence: `artifacts/improvement-trial/final-summary.json` includes
+the paired estimates, per-field outcomes, runtime/final source hashes, model
+hash, raw-outcome file hash and notes. Full raw outcomes and final-source replay
+are retained in `runs/integration/all-three-4096.json` and
+`runs/integration/final-all-three-replay-16.json` in this worktree.
+
+No experiment has been enabled on the running OpenPoker bot. Nothing has been
+pushed or released, and the original working checkout and model are unchanged.

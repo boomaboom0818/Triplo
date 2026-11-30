@@ -106,7 +106,10 @@ def parse_spot(o, is_fish):
     n = len(o.active)
     if any(o.active[i] and o.stacks[i] <= 0 for i in range(n) if i != me):
         return None
-    depth = min(o.stacks[me] + o.call, o.stacks[opener] + open_to)
+    # Before our first action only our posted blind belongs in the total.
+    # Adding the amount owed overstates a short hero's available stack.
+    posted = 1 if me == 0 else 2 if me == 1 else 0
+    depth = min(o.stacks[me] + posted, o.stacks[opener] + open_to)
     if depth - open_to < MIN_DEPTH:
         return None
     seat = 'sb' if me == 0 else 'bb' if me == 1 else 'ip'

@@ -72,6 +72,18 @@ def test_actions_are_legal_and_sized():
         assert isinstance(r, int) and r > s.open_to * 2 and r < o.stacks[o.position]
 
 
+@pytest.mark.parametrize('actions,hero', [([7, 'fold'], 4), ([7, 'fold', 'fold', 'fold'], 0),
+                                         ([7, 'fold', 'fold', 'fold', 'fold'], 1)])
+def test_depth_gate_counts_posted_blinds_not_amount_owed(actions, hero):
+    stacks = [500] * 6
+    stacks[hero] = 46  # 39 chips behind after calling the 7-chip open.
+    _, short = _game_to_hero(actions, stacks=stacks, hero=hero)
+    assert parse_spot(short, lambda i: False) is None
+    stacks[hero] = 47  # Exactly the 40-chip behind threshold after calling.
+    _, boundary = _game_to_hero(actions, stacks=stacks, hero=hero)
+    assert parse_spot(boundary, lambda i: False) is not None
+
+
 def test_hand_bucket():
     assert hand_bucket(('As', 'Ah')) == 'p0'
     assert hand_bucket(('Ks', 'Qs'))[0] == 's'
