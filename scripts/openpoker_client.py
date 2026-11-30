@@ -207,8 +207,12 @@ def opponent_profiles(fallback, seats, pad, position):
 
 
 def core_policy(policy):
-    """The learned policy under an optional wrapper such as the --fish-exploit preflop layer."""
-    return getattr(policy, 'inner', policy)
+    """The learned policy under any nested experimental or fish-exploit wrappers."""
+    seen = set()
+    while hasattr(policy, 'inner') and id(policy) not in seen:
+        seen.add(id(policy))
+        policy = policy.inner
+    return policy
 
 
 def active_game(key):
@@ -569,6 +573,8 @@ def main():
                         help='faced postflop bets needed before an opponent gets a measured calling profile')
     parser.add_argument('--opponent-ranges', type=Path,
                         help='experimental frozen public-observation range profile book; off by default')
+    parser.add_argument('--postflop-guards', action='store_true',
+                        help='experimental narrow postflop guards; off by default')
     parser.add_argument('--max-minutes', type=float, help='stop after the first completed hand past this many minutes')
     parser.add_argument('--stop-on-season-end', action='store_true',
                         help='exit when the current season ends instead of joining the next one')
@@ -708,6 +714,12 @@ def main():
         policy = FishPreflop(policy, steal=False)
         LOG.info('Fish Exploit: ON (leaderboard-weak seats: isolate opens, value sizing %s, re-raise %s)',
                  FISH_EXPLOIT['fish_size'], FISH_EXPLOIT['fish_raise'])
+    if args.postflop_guards:
+        if args.fallback != VERSION_V5:
+            parser.error('--postflop-guards requires the guarded v5 fallback')
+        from poker.postflop_guards import PostflopGuardPolicy, RECOMMENDED_GUARD_CONFIG
+        policy = PostflopGuardPolicy(policy, config=RECOMMENDED_GUARD_CONFIG)
+        LOG.info('Experimental postflop guards: ON')
     try:
         asyncio.run(run(args, policy, key))
     except KeyboardInterrupt:

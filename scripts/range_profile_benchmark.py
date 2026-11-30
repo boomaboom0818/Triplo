@@ -52,6 +52,7 @@ from poker.nocode_model import NoCodeFish, _chen_percentiles
 from poker.opponent_ranges import (ProfileRangeModel, PublicHand, RangeObservations, RangeProfileBook, attach,
                                    file_sha256, fit_book)
 from poker.rule_opponents import chen
+from poker.postflop_guards import PostflopGuardPolicy, RECOMMENDED_GUARD_CONFIG
 from scripts.fish_field_benchmark import EXTRA_ARMS, FIELDS, REG_BB, calibrate, deal
 from scripts.v6_field_benchmark import ARM_PRESETS, build_policy, hero_act_v5fast
 
@@ -64,7 +65,8 @@ BARREL = {1: .75, 2: .6, 3: .45}       # wide regulars: bet share when checked t
 SOURCES = ('poker/opponent_ranges.py', 'poker/equity_policy.py', 'poker/equity_pricing.py',
            'poker/river_solver_fallback.py', 'poker/calibrated_river_solver.py', 'poker/fish_preflop.py',
            'poker/nocode_model.py', 'poker/history_cfr.py', 'poker/fast_game.py',
-           'scripts/fish_field_benchmark.py', 'scripts/v6_field_benchmark.py', 'scripts/range_profile_benchmark.py')
+    'scripts/fish_field_benchmark.py', 'scripts/v6_field_benchmark.py', 'scripts/range_profile_benchmark.py',
+    'poker/postflop_guards.py')
 
 
 def _u(*parts):
@@ -283,7 +285,8 @@ def main():
     ap.add_argument('--train-deals', type=int, default=600, help='training deals per field')
     ap.add_argument('--sparse-deals', type=int, default=20, help='training deals per field for rp_sparse')
     ap.add_argument('--fields', nargs='+', default=['fish4_reg1', 'fish3_reg2', 'fish2_reg3'])
-    ap.add_argument('--arms', nargs='+', default=['v8', 'rp', 'rp_neutral'])
+    ap.add_argument('--arms', nargs='+', default=['v8', 'rp', 'rp_neutral'],
+                    choices=['v8', 'rp', 'rp_pre', 'rp_post', 'rp_sparse', 'rp_neutral', 'guards', 'rp_guards'])
     ap.add_argument('--book', type=Path, help='use this profile book instead of training (keys = styles)')
     ap.add_argument('--replay', type=int, default=16, help='deals per field replayed to check determinism')
     ap.add_argument('--out', type=Path, required=True)
@@ -310,7 +313,9 @@ def main():
     heroes, models = {}, {}
     for arm in args.arms:
         heroes[arm] = build_hero(saved)
-        if arm == 'v8':
+        if arm in ('guards', 'rp_guards'):
+            heroes[arm] = PostflopGuardPolicy(heroes[arm], config=RECOMMENDED_GUARD_CONFIG)
+        if arm in ('v8', 'guards'):
             models[arm] = None
             continue
         book = books['rp_sparse' if arm == 'rp_sparse' else 'rp_neutral' if arm == 'rp_neutral' else 'rp']

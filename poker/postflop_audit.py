@@ -13,8 +13,8 @@ Key capabilities:
   * Audits history validity: flags unverified histories, malformed log rows,
     ``equity_pricing.ledger`` misses (e.g. cumulative half-BB rounding drift),
     and strict ``public_context.betting_context`` failures.
-  * Ranks big-loss hands with full street-by-street decision traces, exact
-    post-decision EV relative to folding, and structured classification
+  * Ranks big-loss hands with full street-by-street decision traces, realized
+    post-decision outcomes relative to folding (not expected values), and structured classification
     distinguishing genuine coolers/variance from testable leak hypotheses.
   * Quantifies big-pot profit drivers and feature-tag attribution so blanket
     aggression caps are never mistakenly recommended.
@@ -253,7 +253,7 @@ def classify_loss_hand(hand):
         # Hypothesis H1b: river_solver check->bet bluffing air into calling stations
         if (st == 3 and o['call'] == 0 and all_fish and rs
                 and rs.get('baseline') == 'call' and isinstance(rs.get('proposed'), int)):
-            if not pair:
+            if not pair and not strong and (evaluate(hole_i + board_i) >> 20) < 4:
                 leak_hypotheses.append('H1_river_solver_fish_air_bluff')
             elif not strong and not top_pair:
                 leak_hypotheses.append('H1_river_solver_fish_thin_pair_bet')
@@ -261,7 +261,8 @@ def classify_loss_hand(hand):
                 leak_hypotheses.append('H1_river_solver_fish_size_inflated')
         # Hypothesis H1c: river_solver fold->call with pure air
         if (st == 3 and o['call'] > 0 and rs
-                and rs.get('baseline') == 'fold' and rs.get('proposed') == 'call' and not pair):
+                and rs.get('baseline') == 'fold' and rs.get('proposed') == 'call' and not pair and not strong
+                and (evaluate(hole_i + board_i) >> 20) < 4):
             leak_hypotheses.append('H1_river_solver_air_hero_call')
         # Hypothesis H2: calling a river raise after hero bet with non-strong / capped hand
         if st == 3 and o['call'] > 0 and act == 'call' and lt == 'facing_raise_to_hero':
@@ -477,7 +478,7 @@ def _format_decision_trace(d, hand):
         aggressor=agg_name,
         aggressor_type=agg_tag,
         invested_before_bb=round(inv, 2),
-        post_decision_ev_bb=round(hand['net_bb'] + inv, 2),
+        post_decision_realized_bb=round(hand['net_bb'] + inv, 2),
         history_verified=d.get('history_verified'),
     )
     if st >= 1:
@@ -627,11 +628,11 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
     facing_bet = {}
     for st in (1, 2, 3):
         st_name = STREET_NAMES[st]
-        by_agg_type = defaultdict(lambda: [0, 0, 0, 0, 0.0, 0.0])  # n, fold, call, raise, hand_net, call_post_ev
+        by_agg_type = defaultdict(lambda: [0, 0, 0, 0, 0.0, 0.0])  # n, fold, call, raise, hand_net, call_realized
         by_size = defaultdict(lambda: [0, 0, 0, 0])
-        by_cls = defaultdict(lambda: [0, 0, 0, 0, 0.0])  # n, fold, call, raise, call_post_ev
+        by_cls = defaultdict(lambda: [0, 0, 0, 0, 0.0])  # n, fold, call, raise, call_realized
         by_line = defaultdict(lambda: [0, 0, 0, 0, 0.0])
-        by_margin = defaultdict(lambda: [0, 0, 0.0])  # folds, calls, call_post_ev
+        by_margin = defaultdict(lambda: [0, 0, 0.0])  # folds, calls, call_realized
         by_opp = defaultdict(lambda: [0, 0, 0, 0, 0.0, 0])  # n, fold, call, raise, hand_net, fish_cnt
         opp_showdowns = defaultdict(list)
 
@@ -662,13 +663,13 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
                 hc = hand_class(hole_i, board_i, outs)
                 lt = line_type(o)
                 inv = hero_invested_before_bb(o)
-                post_ev = (hd['net_bb'] + inv) if act == 'call' else 0.0
+                realized = (hd['net_bb'] + inv) if act == 'call' else 0.0
 
                 row = by_agg_type[agg_tag]
-                row[0] += 1; row[idx] += 1; row[4] += hd['net_bb']; row[5] += post_ev
+                row[0] += 1; row[idx] += 1; row[4] += hd['net_bb']; row[5] += realized
                 by_size[sb][0] += 1; by_size[sb][idx] += 1
-                by_cls[hc][0] += 1; by_cls[hc][idx] += 1; by_cls[hc][4] += post_ev
-                by_line[lt][0] += 1; by_line[lt][idx] += 1; by_line[lt][4] += post_ev
+                by_cls[hc][0] += 1; by_cls[hc][idx] += 1; by_cls[hc][4] += realized
+                by_line[lt][0] += 1; by_line[lt][idx] += 1; by_line[lt][4] += realized
                 orow = by_opp[agg_name]
                 orow[0] += 1; orow[idx] += 1; orow[4] += hd['net_bb']
                 if agg_tag == 'FISH':
@@ -679,7 +680,7 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
                         by_margin[mb][0] += 1
                     else:
                         by_margin[mb][1] += 1
-                        by_margin[mb][2] += post_ev
+                        by_margin[mb][2] += realized
 
                 if act == 'call' and tbl5 and agg is not None:
                     agg_seat = hd['pos_seat'].get(agg)
@@ -688,7 +689,7 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
                         vpct = tbl5[vh]
                         vs, vtp, vp = private_strength(vh, board5_i)
                         vcls = 'strong' if vs else 'top_pair' if vtp else 'pair' if vp else 'air'
-                        opp_showdowns[agg_name].append((vcls, vpct, post_ev))
+                        opp_showdowns[agg_name].append((vcls, vpct, realized))
 
         def _fmt4(d_map, order=None):
             keys = [k for k in order if k in d_map] if order else sorted(d_map, key=lambda k: -d_map[k][0])
@@ -698,10 +699,10 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
                 n, f, c, r = vals[0], vals[1], vals[2], vals[3]
                 rec = dict(n=n, fold=f, fold_pct=round(100.0 * f / n, 1), call=c, raise_n=r)
                 if len(vals) >= 5:
-                    rec['call_post_ev_bb'] = round(vals[4], 2)
+                    rec['call_realized_bb'] = round(vals[4], 2)
                 if len(vals) >= 6:
                     rec['hand_net_bb'] = round(vals[4], 2)
-                    rec['call_post_ev_bb'] = round(vals[5], 2)
+                    rec['call_realized_bb'] = round(vals[5], 2)
                 out[k] = rec
             return out
 
@@ -714,7 +715,7 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
                     called_showdowns=len(sd),
                     avg_opp_strength_pct=round(sum(x[1] for x in sd) / len(sd), 3),
                     opp_classes=dict(Counter(x[0] for x in sd)),
-                    hero_call_post_ev_bb=round(sum(x[2] for x in sd), 2),
+                    hero_call_realized_bb=round(sum(x[2] for x in sd), 2),
                     note='selective_showdown_only_when_hero_called',
                 )
             top_opps.append(dict(
@@ -734,7 +735,7 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
                 mb: dict(
                     folds=by_margin[mb][0],
                     calls=by_margin[mb][1],
-                    call_post_ev_bb=round(by_margin[mb][2], 2),
+                    call_realized_bb=round(by_margin[mb][2], 2),
                 )
                 for mb in MARGIN_BUCKETS
             },
@@ -742,8 +743,8 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
         )
 
     # Focused leak-hypothesis evidence summary
-    river_raise_calls = defaultdict(lambda: [0, 0, 0.0, 0.0])  # n, wins, post_ev, raw_net
-    rsolv_check_to_bet = defaultdict(lambda: [0, 0.0, 0, 0])  # n, post_ev, wins, losses
+    river_raise_calls = defaultdict(lambda: [0, 0, 0.0, 0.0])  # n, wins, realized, raw_net
+    rsolv_check_to_bet = defaultdict(lambda: [0, 0.0, 0, 0])  # n, realized, wins, losses
     for hd in hands.values():
         for d in hd['decisions']:
             o = d['observation']
@@ -755,24 +756,25 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
             hc = hand_class(hole_i, board_i, 0)
             fish_s = set(d.get('fish_seats', []))
             inv = hero_invested_before_bb(o)
-            post_ev = hd['net_bb'] + inv
+            realized = hd['net_bb'] + inv
             if o['call'] > 0 and d['action'] == 'call' and line_type(o) == 'facing_raise_to_hero':
                 st_bets = [h for h in o['history'] if h[2] == 3 and isinstance(h[3], int)]
                 agg = st_bets[-1][1] if st_bets else None
                 tag = 'FISH' if agg in fish_s else 'REG'
                 s = river_raise_calls[tag]
-                s[0] += 1; s[1] += int(post_ev > 0); s[2] += post_ev; s[3] += hd['net_bb']
+                s[0] += 1; s[1] += int(realized > 0); s[2] += realized; s[3] += hd['net_bb']
             rs = ef.get('river_solver')
             if o['call'] == 0 and rs and rs.get('baseline') == 'call' and isinstance(rs.get('proposed'), int):
                 opps = [i for i, a in enumerate(o['active']) if a and i != o['position']]
                 tag = 'FISH' if (opps and all(i in fish_s for i in opps)) else 'REG'
                 s = rsolv_check_to_bet[f'{tag}|{hc}']
-                s[0] += 1; s[1] += post_ev
+                s[0] += 1; s[1] += realized
                 if hd['net_bb'] > 0: s[2] += 1
                 elif hd['net_bb'] < 0: s[3] += 1
 
     return dict(
         schema='postflop-audit-v1',
+        realized_metric_note='Observed final hand net plus chips invested before the decision; not expected value or a causal estimate of alternative actions. Multiple decisions from one hand are dependent.',
         private_boundary_policy='own_hole_cards_and_public_state_only; showdown_cards_selectively_revealed_post_hoc',
         integrity=integrity,
         overview=overview,
@@ -809,11 +811,11 @@ def audit_hands(hands, integrity, *, top_losses=30, min_loss_bb=30.0):
         ),
         focused_hypotheses=dict(
             river_call_vs_raise={
-                k: dict(n=v[0], wins=v[1], post_ev_vs_fold_bb=round(v[2], 2), raw_net_bb=round(v[3], 2))
+                k: dict(n=v[0], wins=v[1], realized_vs_fold_bb=round(v[2], 2), raw_net_bb=round(v[3], 2))
                 for k, v in sorted(river_raise_calls.items())
             },
             river_solver_check_to_bet={
-                k: dict(n=v[0], post_ev_bb=round(v[1], 2), wins=v[2], losses=v[3])
+                k: dict(n=v[0], realized_bb=round(v[1], 2), wins=v[2], losses=v[3])
                 for k, v in sorted(rsolv_check_to_bet.items())
             },
         ),
@@ -829,6 +831,8 @@ def format_markdown_report(report):
     bl = report['big_losses']
     lines = [
         '# Offline Postflop Audit Report',
+        '',
+        report['realized_metric_note'],
         '',
         f"- **Measured hands**: {ov['n']} | **Net**: {ov['net_bb']:+.1f} BB ({ov['net_chips']:+.0f} chips) | "
         f"**Win rate**: {ov['bb100']:+.1f} BB/100 (95% CI {ov['ci95']})",
@@ -881,23 +885,23 @@ def format_markdown_report(report):
             '',
             f'### {st_name.capitalize()} Facing Bet — By Hand Class',
             '',
-            '| Hand Class | N | Fold | Fold % | Call | Raise | Call Post-EV vs Fold (BB) |',
+            '| Hand Class | N | Fold | Fold % | Call | Raise | Call realized outcome vs fold (BB) |',
             '|---|---:|---:|---:|---:|---:|---:|',
         ]
         for hc, v in sec['by_hand_class'].items():
             lines.append(
-                f"| `{hc}` | {v['n']} | {v['fold']} | {v['fold_pct']:.1f}% | {v['call']} | {v['raise_n']} | {v['call_post_ev_bb']:+.1f} |"
+                f"| `{hc}` | {v['n']} | {v['fold']} | {v['fold_pct']:.1f}% | {v['call']} | {v['raise_n']} | {v['call_realized_bb']:+.1f} |"
             )
         lines += [
             '',
             f'### {st_name.capitalize()} Facing Bet — By Line Type',
             '',
-            '| Line Type | N | Fold | Fold % | Call | Raise | Call Post-EV vs Fold (BB) |',
+            '| Line Type | N | Fold | Fold % | Call | Raise | Call realized outcome vs fold (BB) |',
             '|---|---:|---:|---:|---:|---:|---:|',
         ]
         for lt, v in sec['by_line_type'].items():
             lines.append(
-                f"| `{lt}` | {v['n']} | {v['fold']} | {v['fold_pct']:.1f}% | {v['call']} | {v['raise_n']} | {v['call_post_ev_bb']:+.1f} |"
+                f"| `{lt}` | {v['n']} | {v['fold']} | {v['fold_pct']:.1f}% | {v['call']} | {v['raise_n']} | {v['call_realized_bb']:+.1f} |"
             )
 
     lines += [

@@ -45,8 +45,8 @@ class PostflopGuardConfig:
         return asdict(self)
 
 
-# Validated opt-in preset (still OFF by default in PostflopGuardConfig()):
-# confirmed on 24,576 fresh-seed paired deals across 6 fields (+6.88 BB/100, 95% CI [+1.28, +12.48]).
+# Experimental opt-in preset; the components were screened separately.
+# The combined preset and any subsequent fixes require direct paired evaluation.
 RECOMMENDED_GUARD_CONFIG = PostflopGuardConfig(
     river_solver_fish_nobluff='air',
     river_solver_no_fish_inflate=True,
@@ -92,7 +92,9 @@ class PostflopGuardPolicy:
         self.guard_overrides += 1
         self.guard_counts[tag] = self.guard_counts.get(tag, 0) + 1
         self.last_guard = dict(tag=tag, original=original, revised=revised)
-        fb = getattr(self.inner, 'fallback', None)
+        # Stack Press temporarily proxies the fallback; persist diagnostics on
+        # the actual fallback so they survive removal of that proxy.
+        fb = unwrap_policy(getattr(self.inner, 'fallback', None))
         if fb is not None and isinstance(getattr(fb, 'last', None), dict):
             fb.last = dict(fb.last, postflop_guard=self.last_guard)
 
@@ -133,6 +135,9 @@ class PostflopGuardPolicy:
         hole_i = tuple(CARD_ID[c] for c in o.hole)
         board_i = tuple(CARD_ID[c] for c in o.board)
         strong, top_pair, pair = private_strength(hole_i, board_i)
+        # ``pair`` means a hole-card pair contribution, not made-hand strength:
+        # a straight or flush can have no pair. Never classify those as air.
+        air = not pair and not strong and (evaluate(hole_i + board_i) >> 20) < 4
         board_plays = (o.street == 3 and len(board_i) == 5
                        and evaluate(hole_i + board_i) == evaluate(board_i))
         st_bets = [h for h in o.history if h[2] == o.street and isinstance(h[3], int)]
@@ -152,7 +157,7 @@ class PostflopGuardPolicy:
         if o.street == 3 and not o.call and rs and rs.get('baseline') == 'call' and isinstance(rs.get('proposed'), int):
             if cfg.river_solver_fish_nobluff and isinstance(action, int) and self._all_fish(o):
                 mode = 'air' if cfg.river_solver_fish_nobluff is True else cfg.river_solver_fish_nobluff
-                if mode == 'air' and not pair and 'call' in o.legal:
+                if mode == 'air' and air and 'call' in o.legal:
                     return 'call', 'river_solver_fish_nobluff_air'
                 if mode == 'non_tp' and not strong and not top_pair and 'call' in o.legal:
                     return 'call', 'river_solver_fish_nobluff_non_tp'
@@ -164,7 +169,7 @@ class PostflopGuardPolicy:
         if (cfg.river_solver_no_air_call and o.street == 3 and o.call > 0
                 and action == 'call' and 'fold' in o.legal
                 and rs and rs.get('baseline') == 'fold' and rs.get('proposed') == 'call'
-                and not pair):
+                and air):
             return 'fold', 'river_solver_no_air_call'
 
         # 4. Facing a river raise after hero already bet on the river

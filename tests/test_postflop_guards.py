@@ -158,6 +158,39 @@ def test_river_solver_fish_nobluff_only_suppresses_fish_air_override():
     assert pol_pair.guard_overrides == 0
 
 
+def test_air_guards_preserve_unpaired_straights_and_flushes():
+    for hole, board in [
+        (('6c', '7d'), ('3s', '4h', '5c', 'Ks', 'Ad')),
+        (('Ah', 'Qh'), ('2h', '5h', '9h', 'Kc', '3s')),
+        # Improving a five-heart board still has the board's category.
+        (('Ah', 'Qc'), ('2h', '5h', '9h', 'Kh', '3h')),
+    ]:
+        obs = Observation(player=2, position=2, hole=hole, board=board,
+                          stacks=(200,) * 6, active=(False, False, True, False, False, True),
+                          pot=68, call=0, street=3, legal=('call', 34, 68), history=())
+        fb = _StubFallback(34, last={'river_solver': {'baseline': 'call', 'proposed': 34}}, fish_seats={5})
+        guarded = PostflopGuardPolicy(_StubPolicy(fb), river_solver_fish_nobluff='air')
+        assert guarded.act(obs) == 34
+        facing = replace(obs, pot=100, call=32, legal=('call', 'fold'))
+        call_fb = _StubFallback('call', last={'river_solver': {'baseline': 'fold', 'proposed': 'call'}})
+        assert PostflopGuardPolicy(_StubPolicy(call_fb), river_solver_no_air_call=True).act(facing) == 'call'
+
+
+def test_guard_diagnostics_survive_stack_press_and_nested_client_unwrap():
+    from scripts.openpoker_client import core_policy
+    obs = Observation(player=2, position=2, hole=('As', 'Js'),
+                      board=('Qd', '9s', '2d', '5s', 'Kd'), stacks=(200,) * 6,
+                      active=(False, False, True, False, False, True), pot=68, call=0,
+                      street=3, legal=('call', 34, 68), history=())
+    fb = _StubFallback(34, last={'river_solver': {'baseline': 'call', 'proposed': 34}}, fish_seats={5})
+    core = _StubPolicy(fb)
+    pol = PostflopGuardPolicy(FishPreflop(core, steal=False), river_solver_fish_nobluff='air')
+    assert core_policy(pol) is core
+    assert stack_press.act(pol, obs, (136,)) == 'call'
+    assert pol.fallback is fb
+    assert fb.last['postflop_guard']['tag'] == 'river_solver_fish_nobluff_air'
+
+
 def test_river_raise_guard_one_pair_and_capped_modes():
     # Live hand 01541437 pattern: AK top pair on paired board facing river raise
     obs_tp = Observation(
