@@ -5,7 +5,8 @@ postflop guards **improves on v8-fast in the tested simulated fields**. Fresh-on
 primary result: **+5.56 BB/100 [95% interval +4.11, +7.01]**. The interval is
 **91.6% narrower** than the earlier 12,288-deal trial. This confirms a positive
 simulated gain against v8, not superiority to every pair or live profitability.
-Live v8 and its checkpoint remain unchanged; nothing was deployed or pushed.
+At the end of this experiment, live v8 and its checkpoint were unchanged.
+The subsequent user-authorized release is documented in [Triplo v9](TRIPLO-V9.md).
 
 ## Sample and stopping rule
 
