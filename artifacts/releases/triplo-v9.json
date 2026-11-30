@@ -1,0 +1,22 @@
+{
+  "version": "Triplo v9",
+  "status": "deployed",
+  "verified_utc": "2026-11-30T20:40:03.770615+00:00",
+  "source_commit": "1f77970507b1ffc38e2e14e7d13f151f687b247a",
+  "source_release": "runs/releases/triplo-v9-1f779705",
+  "run": "runs/deployments/triplo-v9-20261130/live-v9",
+  "checkpoint_sha256": "d553036c8e2b5a4d7e590d15195486c6b2387fdfedb6ead19a8469261a9d7674",
+  "range_book_sha256": "f16425e9a8b6f1c496b19638da5e5ce7d79b681ff9d8f63c2c21aca06105400b",
+  "range_fit_hands": 3830,
+  "range_profiles": 248,
+  "shrinkage_settings": "frozen from confirmation; no parameter selection",
+  "large_open_table_sha256": "0ebb91ac40cfefa588514dace027cd5c57aa640866b03f3fc7cdf8a63604d3ad",
+  "all_three_additions_enabled": true,
+  "base_checkpoint_unchanged": true,
+  "active_game_confirmed": true,
+  "action_acknowledgements": {
+    "accepted": 2
+  },
+  "tests": "150 relevant policy/client tests passed; Windows launcher dry-run, duplicate refusal and stop/start verified",
+  "caveat": "Simulation improvement confirmed; incremental live gain remains unmeasured."
+}

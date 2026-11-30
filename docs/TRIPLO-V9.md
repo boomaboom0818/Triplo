@@ -81,3 +81,18 @@ The release source, private live-name book and logs are stored under the origina
 project's ignored `runs/releases/` and `runs/deployments/` directories. The local
 run manifest records source commit, artifact hashes and process identity.
 Credentials, raw live logs and the large base checkpoint are not uploaded.
+
+Deployed on 2026-11-30 from source commit
+`1f77970507b1ffc38e2e14e7d13f151f687b247a`. The actual live-name book has
+248 profiles fitted from 3,830 completed hands with the frozen confirmation
+shrinkage settings. Startup confirmed all three additions, the API confirmed
+an active game, and the server accepted actions from the new client. All 150
+relevant policy/client tests passed; Windows launcher dry-run, duplicate refusal
+and stop/start checks also passed. See the compact
+[release verification](../artifacts/releases/triplo-v9.json).
+
+Current logs: `runs/deployments/triplo-v9-20261130/live-v9/`.
+The local `runs/deployments/triplo-v9-20261130/Rollback-v8.ps1` stops this
+specific v9 run and starts the v8 configuration with the same checkpoint and
+accumulated stats. It needs `OPEN_POKER_API_KEY` or a private `-KeyFile`.
+The older Chipzen files in the original working tree were left untouched.
