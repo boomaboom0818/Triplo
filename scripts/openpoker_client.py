@@ -111,6 +111,7 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
     row = policy.sums.get(key)
     covered = bool(row and any(row))
     source = 'learned_policy'
+    no_limp_detail = None
     # Unseen states should not silently become uniform random raises.
     if hasattr(policy, 'fallback'):
         # Lean policies answer unseen states themselves with a tight rule player.
@@ -123,10 +124,13 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
         profiles = opponent_profiles(policy.fallback, seats, pad, position)
         from poker.fish_preflop import FishPreflop
         from poker.large_open import LargeOpenDefense
+        from poker.no_limp import NoLimp
         fish_policy = policy_layer(policy, FishPreflop)
         large_policy = policy_layer(policy, LargeOpenDefense)
+        no_limp_policy = policy_layer(policy, NoLimp)
         fish_before = getattr(fish_policy, 'overrides', 0)
         large_before = getattr(large_policy, 'overrides', 0)
+        no_limp_before = getattr(no_limp_policy, 'overrides', 0)
         if isinstance(policy.fallback, GuardedEquityPolicy) and history_complete is not True:
             observation = replace(observation, history=())
         if isinstance(core_policy(policy), history_cfr.HistoryPolicy):
@@ -138,6 +142,9 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
             source = 'large_open_policy'
         elif getattr(fish_policy, 'overrides', 0) > fish_before:
             source = 'fish_preflop'
+        elif getattr(no_limp_policy, 'overrides', 0) > no_limp_before:
+            source = 'no_limp'
+            no_limp_detail = dict(no_limp_policy.last)
         elif getattr(policy, 'safeguards', 0) > safeguards_before:
             source = 'poker_safeguard'
         elif getattr(policy, 'pressure_overrides', 0) > overrides_before:
@@ -175,6 +182,8 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
         decision.last['fish_seats'] = sorted(fish_seats)
     if steal_detail is not None:
         decision.last['late_position_steal'] = steal_detail
+    if no_limp_detail is not None:
+        decision.last['no_limp'] = no_limp_detail
     if hasattr(policy, 'fallback') and profiles is not None:
         decision.last['opponent_profiles'] = {str(p): [round(b, 3), round(k, 3)] for p, (b, k) in profiles.items()}
     equity_detail = getattr(getattr(policy, 'fallback', None), 'last', None)
@@ -595,6 +604,10 @@ def main():
                         help='experimental narrow postflop guards; off by default')
     parser.add_argument('--large-open-table', type=Path,
                         help='experimental learned 3-4 BB open defense table; off by default')
+    parser.add_argument('--no-limp', action='store_true',
+                        help='experimental, off by default: when the learned preflop policy limps first in (not '
+                             'from the big blind), open-raise to its usual size instead (poker/no_limp.py, '
+                             'docs/NO-LIMP.md); requires a history checkpoint')
     parser.add_argument('--max-minutes', type=float, help='stop after the first completed hand past this many minutes')
     parser.add_argument('--stop-on-season-end', action='store_true',
                         help='exit when the current season ends instead of joining the next one')
@@ -729,6 +742,13 @@ def main():
             parser.error(f'cannot load opponent range profiles: {exc}')
         attach(policy.fallback, ProfileRangeModel(book.profile_for, shrink=book.shrink))
         LOG.info('Experimental opponent ranges: %d frozen profiles loaded', len(book.profiles))
+    if args.no_limp:
+        if not isinstance(policy, history_cfr.HistoryPolicy):
+            parser.error('--no-limp requires a history checkpoint')
+        from poker.no_limp import NoLimp
+        policy = NoLimp(policy)
+        LOG.info('No Limp: ON (learned first-in limps become opens; Chen floors %s, below them folds)',
+                 policy.floors)
     if args.fish_exploit:
         from poker.fish_preflop import FishPreflop
         policy = FishPreflop(policy, steal=False)
