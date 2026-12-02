@@ -138,3 +138,29 @@ python -m pytest tests/test_v9_fixes.py
 ```
 
 The summaries are in `artifacts/v9-fixes/`. Raw per-deal shards stay in the ignored `runs/v9-fix/`.
+
+## Combined test (all fixes together vs v9)
+
+Branch `fix/v9-combined` merges `fix/v9-no-limp` into this branch; `scripts/v9_fix_benchmark.py`
+gained an `nl` arm (NoLimp wrapped as the client does; a detect-only NoLimp in the shadow stack
+keeps the shortcut exact). Fresh seeds 5.1e9 (v9 regulars, 131,072 paired deals per field) and
+5.2e9 (styled regulars, 65,536). All shard verifications identical, 0 illegal actions.
+Differences vs exact v9, BB/100 [95% CI], weighted by the v9 live table mix (0/.178/.447/.375):
+
+| Arm | v9 regulars | styled regulars |
+|---|---|---|
+| all: `pg0.35+3b+nl` | +10.8 [+5.9, +15.7] | -1.8 [-8.6, +5.1] |
+| `pg0.35+nl` | +13.5 [+9.3, +17.7] | +2.6 [-3.5, +8.7] |
+| `pg0.35+3b` | +7.9 [+4.0, +11.9] | +0.8 [-4.4, +6.0] |
+| `pg0.35` (cap only) | +11.3 [+8.3, +14.3] | +4.4 [+0.4, +8.3] |
+
+Paired increments over the cap alone (same deals): all fixes -0.6 [-4.6, +3.4] / -6.2 [-12.0, -0.4];
+`nl` +2.2 [-0.9, +5.2] / -1.8 [-6.7, +3.1] (and -6.7 / -10.6 at 5-fish tables); `3b` -3.4 [-6.1, -0.7] /
+-3.6 [-7.0, -0.1]. Conclusion: the price cap is the only robust gain; adding 3-bet discipline or
+no-limp does not improve on it and the full combination is worse with styled regulars. Recommended
+live candidate: v9 + `--guard-price-cap 0.35 --heads-up-guard`.
+
+    python -m scripts.v9_fix_campaign --name combined-v9regs --seed 5100000000 --deals 131072 \
+        --arms v9 pg0.35+3b+nl pg0.35+nl pg0.35+3b pg0.35 --workers 3
+    python -m scripts.v9_fix_campaign --name combined-styled --seed 5200000000 --deals 65536 --regs styled \
+        --arms v9 pg0.35+3b+nl pg0.35+nl pg0.35+3b pg0.35 --workers 3
