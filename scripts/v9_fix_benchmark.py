@@ -16,6 +16,7 @@ Arms are ``v9`` (always first) and combinations joined with ``+`` of:
 * ``3b``: ThreeBetDiscipline (light 3-bets only against fish openers).
 * ``3bc<share>``: ``3b`` plus calling 4-bets with value 3-bets at price <= share.
 * ``vc<share>``: only the value-continue rule (light 3-bets kept).
+* ``nl``: NoLimp (learned first-in limps become opens; docs/NO-LIMP.md).
 * ``3bv<chen>``: ``3b`` with value threshold Chen >= chen instead of 9 (chen <= 9 only:
   the shadow flag marks Chen < 9 light 3-bets, a superset of what it changes).
 
@@ -49,6 +50,7 @@ from poker.large_open import LargeOpenDefense, LargeOpenTable
 from poker.opponent_ranges import ProfileRangeModel, RangeProfileBook, attach, file_sha256
 from poker.postflop_guards import PostflopGuardPolicy, RECOMMENDED_GUARD_CONFIG
 from poker.threebet_discipline import ThreeBetDiscipline
+from poker.no_limp import NoLimp
 from scripts.fish_field_benchmark import FIELDS, REG_BB, deal
 from scripts.range_profile_benchmark import StickyFish, build_hero, build_regs, legal_in_game, lineup
 from scripts.v6_field_benchmark import hero_act_v5fast
@@ -57,7 +59,7 @@ LIVE_WEIGHTS = {'fish5': .04, 'fish4_reg1': .48, 'fish3_reg2': .40, 'fish2_reg3'
 # Measured from 2,937 live v9 hands (2026-11-30..12-02): regulars among the opponents at
 # the last table check before each hand (0 / 1 / 2 / 3+ regulars).
 V9_LIVE_WEIGHTS = {'fish5': 0., 'fish4_reg1': .178, 'fish3_reg2': .447, 'fish2_reg3': .375}
-SOURCES = ('poker/equity_policy.py', 'poker/threebet_discipline.py', 'poker/fish_preflop.py',
+SOURCES = ('poker/equity_policy.py', 'poker/threebet_discipline.py', 'poker/no_limp.py', 'poker/fish_preflop.py',
            'poker/large_open.py', 'poker/postflop_guards.py', 'poker/opponent_ranges.py',
            'poker/history_cfr.py', 'poker/fast_game.py', 'poker/nocode_model.py',
            'scripts/v9_fix_benchmark.py', 'scripts/range_profile_benchmark.py',
@@ -65,7 +67,7 @@ SOURCES = ('poker/equity_policy.py', 'poker/threebet_discipline.py', 'poker/fish
 
 
 def parse_arm(name):
-    cfg = dict(price_cap=None, threebet=False, cont=None, value_chen=9.0)
+    cfg = dict(price_cap=None, threebet=False, cont=None, value_chen=9.0, no_limp=False)
     if name == 'v9':
         return cfg
     for part in name.split('+'):
@@ -77,6 +79,8 @@ def parse_arm(name):
             cfg['threebet'], cfg['value_chen'] = True, float(part[3:])
         elif part.startswith('vc'):
             cfg['cont'] = float(part[2:])
+        elif part == 'nl':
+            cfg['no_limp'] = True
         elif part == '3b':
             cfg['threebet'] = True
         else:
@@ -138,6 +142,10 @@ def build_v9(saved, book, table, cfg=None, shadow=False):
         core.pressure_guard = ShadowGuard(core.pressure_guard.version)
     elif cfg['price_cap'] is not None:
         core.pressure_guard.price_cap = cfg['price_cap']
+    if shadow:
+        object.__setattr__(fish, 'inner', NoLimp(core, floors={}))   # detect only: never changes an action
+    elif cfg.get('no_limp'):
+        object.__setattr__(fish, 'inner', NoLimp(core))
     layer = fish
     if shadow:
         layer = ShadowThreeBet(layer)
@@ -195,7 +203,9 @@ def play(seats, models, fish, seed, hero, tags, stacks, measured):
     return game.payoffs[hero] / BIG_BLIND, trail, illegal
 
 
-def fires(cfg, guard_prices, light, cont_prices):
+def fires(cfg, guard_prices, light, cont_prices, limped=False):
+    if cfg.get('no_limp') and limped:
+        return True
     if cfg['price_cap'] is not None and any(p < cfg['price_cap'] for p in guard_prices):
         return True
     if cfg['value_chen'] > 9:
@@ -256,6 +266,7 @@ def main():
         styled = build_regs(saved)
     sg = core_of(shadow).pressure_guard
     s3 = find_layer(shadow, ShadowThreeBet)
+    snl = find_layer(shadow, NoLimp)
 
     def table_for(field, s):
         if args.regs == 'v9':
@@ -291,13 +302,15 @@ def main():
             h, tags, stacks = table_for(field, s)
             sg.veto_prices.clear()
             s3.reset()
+            limps_before = snl.limps_seen
             base, trail, bad = play(*seat_map(shadow, shadow_model, h, tags), fish, s, h, tags, stacks, measured)
             prices, light, cont = list(sg.veto_prices), s3.light, list(s3.cont_prices)
+            limped = snl.limps_seen > limps_before
             row = dict(seed=s, tags=''.join(t[0] for t in tags), v9=base, illegal=bad, played={}, changed={},
-                       guard_vetoes=[round(p, 3) for p in prices], light=light,
+                       guard_vetoes=[round(p, 3) for p in prices], light=light, limped=limped,
                        cont=[round(p, 3) for p in cont])
             for a in args.arms[1:]:
-                if fires(cfgs[a], prices, light, cont):
+                if fires(cfgs[a], prices, light, cont, limped):
                     pay, tr, bad = play(*seat_map(*arms[a], h, tags), fish, s, h, tags, stacks, measured)
                     row[a], row['played'][a], row['changed'][a] = pay, True, tr != trail
                     row['illegal'] += bad

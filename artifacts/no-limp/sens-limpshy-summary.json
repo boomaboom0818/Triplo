@@ -1,0 +1,394 @@
+{
+ "arms": [
+  "raise_all",
+  "mid",
+  "fold_all"
+ ],
+ "fields": {
+  "fish5": {
+   "deals": 73728,
+   "limp_deals": 5463,
+   "v9": {
+    "bb100": 287.07,
+    "ci95": [
+     266.25,
+     307.89
+    ]
+   },
+   "arms": {
+    "raise_all": {
+     "delta": {
+      "bb100": -17.26,
+      "ci95": [
+       -24.27,
+       -10.24
+      ]
+     },
+     "capped50": {
+      "bb100": -6.1,
+      "ci95": [
+       -9.67,
+       -2.54
+      ]
+     }
+    },
+    "mid": {
+     "delta": {
+      "bb100": -27.77,
+      "ci95": [
+       -35.21,
+       -20.34
+      ]
+     },
+     "capped50": {
+      "bb100": -10.39,
+      "ci95": [
+       -14.14,
+       -6.64
+      ]
+     }
+    },
+    "fold_all": {
+     "delta": {
+      "bb100": -61.42,
+      "ci95": [
+       -69.95,
+       -52.89
+      ]
+     },
+     "capped50": {
+      "bb100": -26.39,
+      "ci95": [
+       -30.67,
+       -22.1
+      ]
+     }
+    }
+   }
+  },
+  "fish4_reg1": {
+   "deals": 73728,
+   "limp_deals": 5104,
+   "v9": {
+    "bb100": 196.17,
+    "ci95": [
+     177.16,
+     215.18
+    ]
+   },
+   "arms": {
+    "raise_all": {
+     "delta": {
+      "bb100": -6.49,
+      "ci95": [
+       -13.69,
+       0.71
+      ]
+     },
+     "capped50": {
+      "bb100": -3.14,
+      "ci95": [
+       -6.5,
+       0.21
+      ]
+     }
+    },
+    "mid": {
+     "delta": {
+      "bb100": -12.06,
+      "ci95": [
+       -19.17,
+       -4.94
+      ]
+     },
+     "capped50": {
+      "bb100": -4.15,
+      "ci95": [
+       -7.46,
+       -0.84
+      ]
+     }
+    },
+    "fold_all": {
+     "delta": {
+      "bb100": -37.24,
+      "ci95": [
+       -44.37,
+       -30.11
+      ]
+     },
+     "capped50": {
+      "bb100": -15.52,
+      "ci95": [
+       -19.05,
+       -11.99
+      ]
+     }
+    }
+   }
+  },
+  "fish3_reg2": {
+   "deals": 73728,
+   "limp_deals": 4926,
+   "v9": {
+    "bb100": 130.73,
+    "ci95": [
+     113.41,
+     148.05
+    ]
+   },
+   "arms": {
+    "raise_all": {
+     "delta": {
+      "bb100": -0.63,
+      "ci95": [
+       -7.61,
+       6.35
+      ]
+     },
+     "capped50": {
+      "bb100": -0.66,
+      "ci95": [
+       -3.77,
+       2.46
+      ]
+     }
+    },
+    "mid": {
+     "delta": {
+      "bb100": -2.17,
+      "ci95": [
+       -8.83,
+       4.49
+      ]
+     },
+     "capped50": {
+      "bb100": -0.43,
+      "ci95": [
+       -3.39,
+       2.53
+      ]
+     }
+    },
+    "fold_all": {
+     "delta": {
+      "bb100": -29.76,
+      "ci95": [
+       -36.14,
+       -23.38
+      ]
+     },
+     "capped50": {
+      "bb100": -14.1,
+      "ci95": [
+       -17.15,
+       -11.05
+      ]
+     }
+    }
+   }
+  },
+  "fish2_reg3": {
+   "deals": 73728,
+   "limp_deals": 4656,
+   "v9": {
+    "bb100": 85.96,
+    "ci95": [
+     69.05,
+     102.86
+    ]
+   },
+   "arms": {
+    "raise_all": {
+     "delta": {
+      "bb100": 1.28,
+      "ci95": [
+       -5.16,
+       7.72
+      ]
+     },
+     "capped50": {
+      "bb100": -1.81,
+      "ci95": [
+       -4.52,
+       0.9
+      ]
+     }
+    },
+    "mid": {
+     "delta": {
+      "bb100": -1.77,
+      "ci95": [
+       -7.98,
+       4.44
+      ]
+     },
+     "capped50": {
+      "bb100": -1.66,
+      "ci95": [
+       -4.27,
+       0.95
+      ]
+     }
+    },
+    "fold_all": {
+     "delta": {
+      "bb100": -19.95,
+      "ci95": [
+       -25.7,
+       -14.2
+      ]
+     },
+     "capped50": {
+      "bb100": -11.93,
+      "ci95": [
+       -14.46,
+       -9.4
+      ]
+     }
+    }
+   }
+  }
+ },
+ "weighted": {
+  "v9_live_mix": {
+   "raise_all": {
+    "bb100": -1.08,
+    "ci95": [
+     -5.16,
+     3.01
+    ]
+   },
+   "mid": {
+    "bb100": -4.0,
+    "ci95": [
+     -7.92,
+     -0.07
+    ]
+   },
+   "fold_all": {
+    "bb100": -27.53,
+    "ci95": [
+     -31.27,
+     -23.79
+    ]
+   }
+  },
+  "historical_mix": {
+   "raise_all": {
+    "bb100": -3.96,
+    "ci95": [
+     -8.44,
+     0.53
+    ]
+   },
+   "mid": {
+    "bb100": -7.91,
+    "ci95": [
+     -12.28,
+     -3.54
+    ]
+   },
+   "fold_all": {
+    "bb100": -33.83,
+    "ci95": [
+     -38.14,
+     -29.53
+    ]
+   }
+  },
+  "equal": {
+   "raise_all": {
+    "bb100": -5.77,
+    "ci95": [
+     -9.23,
+     -2.32
+    ]
+   },
+   "mid": {
+    "bb100": -10.94,
+    "ci95": [
+     -14.38,
+     -7.51
+    ]
+   },
+   "fold_all": {
+    "bb100": -37.09,
+    "ci95": [
+     -40.6,
+     -33.58
+    ]
+   }
+  }
+ },
+ "run": {
+  "shards": [
+   {
+    "path": "runs/nolimp/sens-limpshy/shard-0.json",
+    "args": {
+     "deals": "24576",
+     "seed": "600000000",
+     "fields": "['fish5', 'fish4_reg1', 'fish3_reg2', 'fish2_reg3']",
+     "arms": "['raise_all', 'mid', 'fold_all']",
+     "fish": "limp_shy",
+     "verify": "32"
+    },
+    "sha256": "b27703eb39dc166d98469f764fbb4abe61687e3be2d6e29433f39230212da351"
+   },
+   {
+    "path": "runs/nolimp/sens-limpshy/shard-1.json",
+    "args": {
+     "deals": "24576",
+     "seed": "601000000",
+     "fields": "['fish5', 'fish4_reg1', 'fish3_reg2', 'fish2_reg3']",
+     "arms": "['raise_all', 'mid', 'fold_all']",
+     "fish": "limp_shy",
+     "verify": "32"
+    },
+    "sha256": "9edfbfe01551d4d3bda1f5841396b67ee64b0432332a5b49e127da6ae9b74c58"
+   },
+   {
+    "path": "runs/nolimp/sens-limpshy/shard-2.json",
+    "args": {
+     "deals": "24576",
+     "seed": "602000000",
+     "fields": "['fish5', 'fish4_reg1', 'fish3_reg2', 'fish2_reg3']",
+     "arms": "['raise_all', 'mid', 'fold_all']",
+     "fish": "limp_shy",
+     "verify": "32"
+    },
+    "sha256": "3cbc18eb21ee91350099f9bb03a1f8f4d25c1c2216e5aa37f6f10035acccf7f3"
+   }
+  ],
+  "input_hashes": {
+   "cache": "dc25f70b5e1da3ca348fb19418d161635f3125191cc546d88723b54b4b4ec8b5",
+   "book": "172de5f8327e0a23402e207aa2d33e8e458d9a388bb3904f55352e67c60f9e68",
+   "table": "0ebb91ac40cfefa588514dace027cd5c57aa640866b03f3fc7cdf8a63604d3ad",
+   "measured": "599dab7755c6056e6fd3bbb60b094a7ba849430dfdd112ee490e36277675ff7c"
+  },
+  "arm_floors": {
+   "raise_all": {
+    "0": -2,
+    "2": -2,
+    "3": -2,
+    "4": -2,
+    "5": -2
+   },
+   "mid": {
+    "0": 6,
+    "2": 7,
+    "3": 7,
+    "4": 6,
+    "5": 5
+   },
+   "fold_all": {
+    "0": 99,
+    "2": 99,
+    "3": 99,
+    "4": 99,
+    "5": 99
+   }
+  },
+  "verification": "every shard: first --verify deals per field replayed by every arm and an unwrapped v9; 0 mismatches, 0 illegal actions"
+ }
+}

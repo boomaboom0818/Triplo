@@ -116,6 +116,7 @@ def decision(snapshot, policy, public_history=(), history_complete=None, heads_u
     row = policy.sums.get(key)
     covered = bool(row and any(row))
     source = 'learned_policy'
+    no_limp_detail = None
     # Unseen states should not silently become uniform random raises.
     if hasattr(policy, 'fallback'):
         # Lean policies answer unseen states themselves with a tight rule player.
@@ -137,6 +138,9 @@ def decision(snapshot, policy, public_history=(), history_complete=None, heads_u
         large_before = getattr(large_policy, 'overrides', 0)
         threebet_before = (getattr(threebet_policy, 'overrides', 0), getattr(threebet_policy, 'continues', 0))
         capped_before = getattr(guard, 'price_capped', 0)
+        from poker.no_limp import NoLimp
+        no_limp_policy = policy_layer(policy, NoLimp)
+        no_limp_before = getattr(no_limp_policy, 'overrides', 0)
         if isinstance(policy.fallback, GuardedEquityPolicy) and history_complete is not True:
             observation = replace(observation, history=())
         if isinstance(core_policy(policy), history_cfr.HistoryPolicy):
@@ -152,6 +156,9 @@ def decision(snapshot, policy, public_history=(), history_complete=None, heads_u
             source = 'threebet_discipline'
         elif getattr(fish_policy, 'overrides', 0) > fish_before:
             source = 'fish_preflop'
+        elif getattr(no_limp_policy, 'overrides', 0) > no_limp_before:
+            source = 'no_limp'
+            no_limp_detail = dict(no_limp_policy.last)
         elif getattr(policy, 'safeguards', 0) > safeguards_before:
             source = 'poker_safeguard'
         elif getattr(policy, 'pressure_overrides', 0) > overrides_before:
@@ -196,6 +203,8 @@ def decision(snapshot, policy, public_history=(), history_complete=None, heads_u
             decision.last['threebet_discipline'] = list(threebet_policy.last_change)
     if heads_up and len(seats) == 2:
         decision.last['heads_up'] = True
+    if no_limp_detail is not None:
+        decision.last['no_limp'] = no_limp_detail
     if hasattr(policy, 'fallback') and profiles is not None:
         decision.last['opponent_profiles'] = {str(p): [round(b, 3), round(k, 3)] for p, (b, k) in profiles.items()}
     equity_detail = getattr(getattr(policy, 'fallback', None), 'last', None)
@@ -672,6 +681,10 @@ def main():
     parser.add_argument('--heads-up-guard', action='store_true',
                         help='translate two-player hands, send check/fold when a turn cannot be translated, and '
                              '(with --avoid-strong leave) leave tables that shrink to heads-up')
+    parser.add_argument('--no-limp', action='store_true',
+                        help='experimental, off by default: when the learned preflop policy limps first in (not '
+                             'from the big blind), open-raise to its usual size instead (poker/no_limp.py, '
+                             'docs/NO-LIMP.md); requires a history checkpoint')
     parser.add_argument('--max-minutes', type=float, help='stop after the first completed hand past this many minutes')
     parser.add_argument('--stop-on-season-end', action='store_true',
                         help='exit when the current season ends instead of joining the next one')
@@ -819,6 +832,13 @@ def main():
             parser.error(f'cannot load opponent range profiles: {exc}')
         attach(policy.fallback, ProfileRangeModel(book.profile_for, shrink=book.shrink))
         LOG.info('Experimental opponent ranges: %d frozen profiles loaded', len(book.profiles))
+    if args.no_limp:
+        if not isinstance(policy, history_cfr.HistoryPolicy):
+            parser.error('--no-limp requires a history checkpoint')
+        from poker.no_limp import NoLimp
+        policy = NoLimp(policy)
+        LOG.info('No Limp: ON (learned first-in limps become opens; Chen floors %s, below them folds)',
+                 policy.floors)
     if args.fish_exploit:
         from poker.fish_preflop import FishPreflop
         policy = FishPreflop(policy, steal=False)
