@@ -1,0 +1,17 @@
+{
+ "name": "big-v9regs",
+ "seed": 6100000000,
+ "deals": 524288,
+ "shard_size": 4096,
+ "arms": [
+  "v9",
+  "pg0.35",
+  "pg0.35+nl",
+  "pg0.35+3b+nl"
+ ],
+ "regs": "v9",
+ "workers": 8,
+ "verify": 8,
+ "cache": "runs/sim/playable-v64.json",
+ "measured_profiles": "runs/sim/measured-profiles.json"
+}

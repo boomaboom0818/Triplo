@@ -164,3 +164,15 @@ live candidate: v9 + `--guard-price-cap 0.35 --heads-up-guard`.
         --arms v9 pg0.35+3b+nl pg0.35+nl pg0.35+3b pg0.35 --workers 3
     python -m scripts.v9_fix_campaign --name combined-styled --seed 5200000000 --deals 65536 --regs styled \
         --arms v9 pg0.35+3b+nl pg0.35+nl pg0.35+3b pg0.35 --workers 3
+
+## Larger confirmation and the v10 choice
+
+Fresh seed 6.1e9, v9 regulars, 524,288 paired deals per field (0 illegal actions), 8 niced workers.
+BB/100 vs v9 at the v9 live mix: cap only **+10.3 ± 1.5**; cap + no-limp +7.2 ± 2.1; all
+(`pg0.35+3b+nl`) +3.9 ± 2.4. Paired increments: no-limp on the cap -3.2 ± 1.5 (negative in every
+field, -9.0 at 5 fish); all vs cap -6.5 ± 2.0; 3-bet discipline on cap+no-limp -3.3 ± 1.3. The styled
+run (seed 6.2e9) stopped at a time limit after fish5 (cap +3.7 ± 1.3, no-limp on cap -8.3 ± 2.7) and
+part of fish4_reg1; it agrees.
+
+**Triplo v10 = v9 + `--guard-price-cap 0.35` only.** Expected live gain is smaller than simulated
+(about +2 BB/100) because the guard fires less often live.

@@ -82,8 +82,8 @@ def main():
     ap.add_argument('--cache', default='runs/sim/playable-v64.json')
     ap.add_argument('--measured-profiles', default='runs/sim/measured-profiles.json')
     args = ap.parse_args()
-    if not 1 <= args.workers <= 3:
-        ap.error('this shared machine allows 1-3 workers')
+    if not 1 <= args.workers <= 8:
+        ap.error('1-8 workers (niced); leave cores for the live client on this machine')
     out = REPO / 'runs/v9-fix' / args.name
     out.mkdir(parents=True, exist_ok=True)
     (out / 'campaign.json').write_text(json.dumps(vars(args), indent=1))
