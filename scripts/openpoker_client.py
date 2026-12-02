@@ -28,14 +28,19 @@ LOG = logging.getLogger(__name__)
 LATE_POSITION_EVIDENCE = Path('runs/bot/late-position-folds.json')
 
 
-def decision(snapshot, policy, public_history=(), history_complete=None):
-    """Translate a complete acting-player snapshot; return an idempotent action."""
+def decision(snapshot, policy, public_history=(), history_complete=None, heads_up=False):
+    """Translate a complete acting-player snapshot; return an idempotent action.
+
+    ``heads_up`` (--heads-up-guard) also translates two-player hands. OpenPoker's
+    dealer posts the big blind heads-up, so seat order from the small blind is the
+    same as a six-max blind-versus-blind hand after four early folds.
+    """
     hero = snapshot['hero']
     token, hand = hero['turn_token'], snapshot['hand_id']
     if snapshot['actor_seat'] != hero['seat']:
         raise ValueError('snapshot actor differs from hero')
     seats = sorted((s for s in snapshot['seats'] if s.get('in_hand')), key=lambda s: s['seat'])
-    if not 3 <= len(seats) <= 6 or any('folded' not in s for s in seats):
+    if not (2 if heads_up else 3) <= len(seats) <= 6 or any('folded' not in s for s in seats):
         raise ValueError('need complete 3–6 player hand mapping and fold flags')
     # Triplo engine order starts left of the dealer (small blind).
     dealer = snapshot['dealer_seat']
@@ -111,6 +116,7 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
     row = policy.sums.get(key)
     covered = bool(row and any(row))
     source = 'learned_policy'
+    no_limp_detail = None
     # Unseen states should not silently become uniform random raises.
     if hasattr(policy, 'fallback'):
         # Lean policies answer unseen states themselves with a tight rule player.
@@ -123,10 +129,18 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
         profiles = opponent_profiles(policy.fallback, seats, pad, position)
         from poker.fish_preflop import FishPreflop
         from poker.large_open import LargeOpenDefense
+        from poker.threebet_discipline import ThreeBetDiscipline
         fish_policy = policy_layer(policy, FishPreflop)
         large_policy = policy_layer(policy, LargeOpenDefense)
+        threebet_policy = policy_layer(policy, ThreeBetDiscipline)
+        guard = getattr(core_policy(policy), 'pressure_guard', None)
         fish_before = getattr(fish_policy, 'overrides', 0)
         large_before = getattr(large_policy, 'overrides', 0)
+        threebet_before = (getattr(threebet_policy, 'overrides', 0), getattr(threebet_policy, 'continues', 0))
+        capped_before = getattr(guard, 'price_capped', 0)
+        from poker.no_limp import NoLimp
+        no_limp_policy = policy_layer(policy, NoLimp)
+        no_limp_before = getattr(no_limp_policy, 'overrides', 0)
         if isinstance(policy.fallback, GuardedEquityPolicy) and history_complete is not True:
             observation = replace(observation, history=())
         if isinstance(core_policy(policy), history_cfr.HistoryPolicy):
@@ -134,10 +148,17 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
         else:
             action = stack_press.act(policy, observation, press)
         covered = getattr(policy, 'covered', 0) > before
+        threebet_changed = threebet_policy is not None and (
+            (threebet_policy.overrides, threebet_policy.continues) != threebet_before)
         if getattr(large_policy, 'overrides', 0) > large_before:
             source = 'large_open_policy'
+        elif threebet_changed:
+            source = 'threebet_discipline'
         elif getattr(fish_policy, 'overrides', 0) > fish_before:
             source = 'fish_preflop'
+        elif getattr(no_limp_policy, 'overrides', 0) > no_limp_before:
+            source = 'no_limp'
+            no_limp_detail = dict(no_limp_policy.last)
         elif getattr(policy, 'safeguards', 0) > safeguards_before:
             source = 'poker_safeguard'
         elif getattr(policy, 'pressure_overrides', 0) > overrides_before:
@@ -175,6 +196,15 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
         decision.last['fish_seats'] = sorted(fish_seats)
     if steal_detail is not None:
         decision.last['late_position_steal'] = steal_detail
+    if hasattr(policy, 'fallback'):
+        if getattr(guard, 'price_capped', 0) > capped_before:
+            decision.last['guard_price_capped'] = True
+        if threebet_changed:
+            decision.last['threebet_discipline'] = list(threebet_policy.last_change)
+    if heads_up and len(seats) == 2:
+        decision.last['heads_up'] = True
+    if no_limp_detail is not None:
+        decision.last['no_limp'] = no_limp_detail
     if hasattr(policy, 'fallback') and profiles is not None:
         decision.last['opponent_profiles'] = {str(p): [round(b, 3), round(k, 3)] for p, (b, k) in profiles.items()}
     equity_detail = getattr(getattr(policy, 'fallback', None), 'last', None)
@@ -182,6 +212,26 @@ def decision(snapshot, policy, public_history=(), history_complete=None):
         decision.last['equity_fallback'] = equity_detail
     return dict(type='action', hand_id=hand, turn_token=token,
                 client_action_id=str(uuid4()), **wire[action])
+
+
+def safe_action(snapshot, reason):
+    """--heads-up-guard: a check if it is free, else a fold, for an untranslatable turn.
+
+    Sending nothing lets the server time us out after 45 s and fold, even when
+    checking was free.
+    """
+    hero = snapshot['hero']
+    offered = {a.get('action') for a in hero.get('valid_actions', ())}
+    action = ('check' if 'check' in offered else 'fold' if 'fold' in offered
+              else 'call' if 'call' in offered else None)
+    if action is None:
+        raise ValueError('no safe action offered')
+    decision.last = dict(hand_id=snapshot['hand_id'], seat=hero.get('seat'),
+                         street={3: 1, 4: 2, 5: 3}.get(len(snapshot.get('board') or ()), 0),
+                         covered=False, decision_source='safe_fallback', action=action, amount=None,
+                         error=reason)
+    return dict(type='action', hand_id=snapshot['hand_id'], turn_token=hero['turn_token'],
+                client_action_id=str(uuid4()), action=action)
 
 
 # Triplo v8 --fish-exploit postflop settings (scripts/fish_field_benchmark.py).
@@ -292,7 +342,8 @@ async def run(args, policy, key):
         threshold = getattr(args, 'strong_bb100', None)
         avoider = StrongAvoider(mode, STRONG_BB100 if threshold is None else threshold,
                                 min_weak=getattr(args, 'min_weak', 0),
-                                max_strong=getattr(args, 'max_strong', None))
+                                max_strong=getattr(args, 'max_strong', None),
+                                leave_heads_up=getattr(args, 'heads_up_guard', False))
         if getattr(args, 'fish_exploit', False):
             # Fish are the seats the leaderboard marks weak; with no fresh field, nobody is.
             policy.fallback.fish_lookup = lambda name: bool(avoider.field) and avoider.field.is_weak(
@@ -320,7 +371,8 @@ async def _run(args, policy, key, avoider, tasks):
     minutes = getattr(args, 'max_minutes', None)
     stop_at = None if minutes is None else time.monotonic() + 60 * minutes
     seat = None
-    history = PublicHistory()
+    heads_up = getattr(args, 'heads_up_guard', False)
+    history = PublicHistory(min_players=2) if heads_up else PublicHistory()
     stats = getattr(getattr(policy, 'fallback', None), 'opponent_stats', None)
     stats_path = getattr(args, 'opponent_stats', None)
     def resync_request(table_id):
@@ -410,12 +462,30 @@ async def _run(args, policy, key, avoider, tasks):
                             identity = (snapshot['hand_id'], hero['turn_token'])
                             if identity not in pending:
                                 try:
-                                    pending[identity] = decision(snapshot, policy, public_history, complete)
+                                    if heads_up:
+                                        pending[identity] = decision(snapshot, policy, public_history, complete,
+                                                                     heads_up=True)
+                                    else:
+                                        pending[identity] = decision(snapshot, policy, public_history, complete)
                                     if isinstance(core_policy(policy), history_cfr.HistoryPolicy):
                                         decision.last['history_reason'] = history.last_reason
                                 except (KeyError, ValueError, StopIteration) as exc:
                                     LOG.error('Cannot translate snapshot: %s', exc)
-                                    continue
+                                    if not heads_up:
+                                        continue
+                                    try:
+                                        pending[identity] = safe_action(snapshot, str(exc))
+                                    except (KeyError, ValueError, TypeError):
+                                        continue
+                                except Exception as exc:
+                                    # Never let a policy bug cost a timeout (or the process).
+                                    if not heads_up:
+                                        raise
+                                    LOG.exception('Decision failed; sending a safe action')
+                                    try:
+                                        pending[identity] = safe_action(snapshot, repr(exc))
+                                    except (KeyError, ValueError, TypeError):
+                                        continue
                                 seat = hero.get('seat', seat)
                                 record(log, type='decision', **decision.last)
                             payload = pending[identity]
@@ -489,6 +559,8 @@ async def _run(args, policy, key, avoider, tasks):
                                     await join()
                             elif kind == 'player_left':
                                 avoider.left(msg)
+                                if avoider.leave_heads_up:
+                                    await check_strong('player_left')
                             else:
                                 avoider.joined(msg)
                                 # A new arrival plays from the next hand; the server
@@ -595,6 +667,24 @@ def main():
                         help='experimental narrow postflop guards; off by default')
     parser.add_argument('--large-open-table', type=Path,
                         help='experimental learned 3-4 BB open defense table; off by default')
+    parser.add_argument('--guard-price-cap', type=float, default=None, metavar='SHARE',
+                        help='never let the preflop pressure guard veto a learned continuation to a fold when '
+                             'call/(pot+call) is below SHARE (e.g. 0.25); off by default')
+    parser.add_argument('--threebet-discipline', action='store_true',
+                        help='keep light 3-bets only against leaderboard-weak (fish) openers; against other openers '
+                             'only Chen >= 9 hands 3-bet (requires --fish-exploit)')
+    parser.add_argument('--threebet-value-chen', type=float, default=9.0, metavar='SCORE',
+                        help='with --threebet-discipline: Chen score of the value 3-bet range kept against non-fish '
+                             'openers (default 9)')
+    parser.add_argument('--threebet-continue', type=float, default=None, metavar='SHARE',
+                        help='with --threebet-discipline: call a 4-bet with a value 3-bet when call/(pot+call) <= SHARE')
+    parser.add_argument('--heads-up-guard', action='store_true',
+                        help='translate two-player hands, send check/fold when a turn cannot be translated, and '
+                             '(with --avoid-strong leave) leave tables that shrink to heads-up')
+    parser.add_argument('--no-limp', action='store_true',
+                        help='experimental, off by default: when the learned preflop policy limps first in (not '
+                             'from the big blind), open-raise to its usual size instead (poker/no_limp.py, '
+                             'docs/NO-LIMP.md); requires a history checkpoint')
     parser.add_argument('--max-minutes', type=float, help='stop after the first completed hand past this many minutes')
     parser.add_argument('--stop-on-season-end', action='store_true',
                         help='exit when the current season ends instead of joining the next one')
@@ -627,6 +717,12 @@ def main():
         parser.error(f'--fish-exploit requires --fallback {VERSION_V5}')
     if args.fish_exploit and args.avoid_strong == 'off':
         parser.error('--fish-exploit requires --avoid-strong report or leave (it reads the leaderboard)')
+    if args.guard_price_cap is not None and not 0 < args.guard_price_cap < 1:
+        parser.error('--guard-price-cap must be a share in (0, 1)')
+    if args.threebet_discipline and not args.fish_exploit:
+        parser.error('--threebet-discipline requires --fish-exploit (fish are leaderboard-weak seats)')
+    if args.threebet_continue is not None and (not args.threebet_discipline or not 0 < args.threebet_continue < 1):
+        parser.error('--threebet-continue requires --threebet-discipline and a share in (0, 1)')
     for flag in ('turn_defend', 'turn_probe'):
         if getattr(args, flag) and args.fallback not in (VERSION_V4, VERSION_V5):
             parser.error(f'--{flag.replace("_", "-")} requires --fallback {VERSION_V4} or {VERSION_V5}')
@@ -653,6 +749,13 @@ def main():
                  args.min_visits, 'OFF' if args.no_learned_postflop else 'ON')
         if policy.pressure_guard is not None:
             LOG.info('Decision guard: %s', policy.pressure_guard.version)
+            if args.guard_price_cap is not None:
+                policy.pressure_guard.price_cap = args.guard_price_cap
+                LOG.info('Guard price cap: ON (no preflop fold veto below %.2f pot odds)', args.guard_price_cap)
+        elif args.guard_price_cap is not None:
+            parser.error('--guard-price-cap requires a checkpoint with a decision guard')
+    elif args.guard_price_cap is not None:
+        parser.error('--guard-price-cap requires a history checkpoint')
     elif saved['abstraction'] == lean_cfr.VERSION:
         if args.no_learned_postflop:
             parser.error('--no-learned-postflop requires a history checkpoint')
@@ -729,11 +832,27 @@ def main():
             parser.error(f'cannot load opponent range profiles: {exc}')
         attach(policy.fallback, ProfileRangeModel(book.profile_for, shrink=book.shrink))
         LOG.info('Experimental opponent ranges: %d frozen profiles loaded', len(book.profiles))
+    if args.no_limp:
+        if not isinstance(policy, history_cfr.HistoryPolicy):
+            parser.error('--no-limp requires a history checkpoint')
+        from poker.no_limp import NoLimp
+        policy = NoLimp(policy)
+        LOG.info('No Limp: ON (learned first-in limps become opens; Chen floors %s, below them folds)',
+                 policy.floors)
     if args.fish_exploit:
         from poker.fish_preflop import FishPreflop
         policy = FishPreflop(policy, steal=False)
         LOG.info('Fish Exploit: ON (leaderboard-weak seats: isolate opens, value sizing %s, re-raise %s)',
                  FISH_EXPLOIT['fish_size'], FISH_EXPLOIT['fish_raise'])
+    if args.threebet_discipline:
+        from poker.threebet_discipline import ThreeBetDiscipline
+        policy = ThreeBetDiscipline(policy, value_chen=args.threebet_value_chen,
+                                    continue_value=args.threebet_continue is not None,
+                                    continue_price=args.threebet_continue or .40)
+        LOG.info('3-bet discipline: ON (vs non-fish openers only Chen >= %g 3-bets; value-continue %s)',
+                 args.threebet_value_chen, args.threebet_continue)
+    if args.heads_up_guard:
+        LOG.info('Heads-up guard: ON (translate 2-player hands, safe check/fold on failure, leave heads-up tables)')
     if args.postflop_guards:
         if args.fallback != VERSION_V5:
             parser.error('--postflop-guards requires the guarded v5 fallback')

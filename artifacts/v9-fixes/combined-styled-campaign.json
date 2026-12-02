@@ -1,0 +1,18 @@
+{
+ "name": "combined-styled",
+ "seed": 5200000000,
+ "deals": 65536,
+ "shard_size": 4096,
+ "arms": [
+  "v9",
+  "pg0.35+3b+nl",
+  "pg0.35+nl",
+  "pg0.35+3b",
+  "pg0.35"
+ ],
+ "regs": "styled",
+ "workers": 3,
+ "verify": 8,
+ "cache": "runs/sim/playable-v64.json",
+ "measured_profiles": "runs/sim/measured-profiles.json"
+}

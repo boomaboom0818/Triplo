@@ -1,0 +1,19 @@
+{
+ "name": "tune2-styled",
+ "seed": 4200000000,
+ "deals": 32768,
+ "shard_size": 4096,
+ "arms": [
+  "v9",
+  "pg0.4",
+  "pg0.45",
+  "pg0.5",
+  "3bv5",
+  "3bv7"
+ ],
+ "regs": "styled",
+ "workers": 3,
+ "verify": 8,
+ "cache": "runs/sim/playable-v64.json",
+ "measured_profiles": "runs/sim/measured-profiles.json"
+}

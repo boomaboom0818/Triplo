@@ -13,8 +13,13 @@ STREETS={'preflop':0,'flop':1,'turn':2,'river':3}
 
 
 class PublicHistory:
-    def __init__(self, capacity=4096):
+    def __init__(self, capacity=4096, min_players=3):
+        # min_players=2 (--heads-up-guard) also replays heads-up hands: OpenPoker's
+        # dealer posts the big blind there, so they embed in six-max exactly like
+        # a blind-versus-blind hand after four folds.
+        if min_players not in (2,3): raise ValueError('min_players must be 2 or 3')
         self.capacity=capacity
+        self.min_players=min_players
         self.table_id=None
         self.events=OrderedDict()
         self.conflicts=set()
@@ -82,7 +87,7 @@ class PublicHistory:
         seats=sorted([s for s in snapshot['seats'] if s.get('in_hand')],key=lambda s:s['seat'])
         dealer=snapshot['dealer_seat']
         seats=[s for s in seats if s['seat']>dealer]+[s for s in seats if s['seat']<=dealer]
-        if not 3<=len(seats)<=6: raise ValueError('unsupported hand size')
+        if not self.min_players<=len(seats)<=6: raise ValueError('unsupported hand size')
         mapping={s['seat']:i for i,s in enumerate(seats)}
         actions=[e for e in events if e['type']=='player_action' and e['table_seq']>start['table_seq']]
         contributions={s['seat']:0 for s in seats}
