@@ -664,6 +664,9 @@ def main():
     parser.add_argument('--threebet-discipline', action='store_true',
                         help='keep light 3-bets only against leaderboard-weak (fish) openers; against other openers '
                              'only Chen >= 9 hands 3-bet (requires --fish-exploit)')
+    parser.add_argument('--threebet-value-chen', type=float, default=9.0, metavar='SCORE',
+                        help='with --threebet-discipline: Chen score of the value 3-bet range kept against non-fish '
+                             'openers (default 9)')
     parser.add_argument('--threebet-continue', type=float, default=None, metavar='SHARE',
                         help='with --threebet-discipline: call a 4-bet with a value 3-bet when call/(pot+call) <= SHARE')
     parser.add_argument('--heads-up-guard', action='store_true',
@@ -823,10 +826,11 @@ def main():
                  FISH_EXPLOIT['fish_size'], FISH_EXPLOIT['fish_raise'])
     if args.threebet_discipline:
         from poker.threebet_discipline import ThreeBetDiscipline
-        policy = ThreeBetDiscipline(policy, continue_value=args.threebet_continue is not None,
+        policy = ThreeBetDiscipline(policy, value_chen=args.threebet_value_chen,
+                                    continue_value=args.threebet_continue is not None,
                                     continue_price=args.threebet_continue or .40)
-        LOG.info('3-bet discipline: ON (light 3-bets only vs fish openers; value-continue %s)',
-                 args.threebet_continue)
+        LOG.info('3-bet discipline: ON (vs non-fish openers only Chen >= %g 3-bets; value-continue %s)',
+                 args.threebet_value_chen, args.threebet_continue)
     if args.heads_up_guard:
         LOG.info('Heads-up guard: ON (translate 2-player hands, safe check/fold on failure, leave heads-up tables)')
     if args.postflop_guards:

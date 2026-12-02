@@ -5,7 +5,7 @@ order fish5, fish4_reg1, fish3_reg2, fish2_reg3), so a run is fully
 determined by ``--seed``, ``--deals`` and ``--shard-size``. Completed shards
 are reused on restart. The summary pools all shards per field and reports
 per-field paired differences, the historical live-mix weighting
-(.04/.48/.40/.08) and an equal-weight mix.
+(.04/.48/.40/.08), the live v9 mix (0/.178/.447/.375) and an equal-weight mix.
 
     python -m scripts.v9_fix_campaign --name tune --seed 4100000000 --deals 32768 \\
         --arms v9 pg0.2 pg0.25 3b --workers 3
@@ -22,7 +22,7 @@ import time
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from scripts.v9_fix_benchmark import LIVE_WEIGHTS, est, weighted
+from scripts.v9_fix_benchmark import LIVE_WEIGHTS, V9_LIVE_WEIGHTS, est, weighted
 
 FIELDS = ('fish5', 'fish4_reg1', 'fish3_reg2', 'fish2_reg3')
 
@@ -35,14 +35,18 @@ def summarize(out_dir, arms):
         meta['shards'] += 1
         if meta['sources'] is None:
             meta['sources'] = rep['sources']
-        elif meta['sources'] != rep['sources']:
-            raise RuntimeError(f'{path} was produced by different sources')
+        else:
+            diff = {k for k in meta['sources'] if meta['sources'][k] != rep['sources'].get(k)}
+            if any(k.startswith('poker/') for k in diff):
+                raise RuntimeError(f'{path} was produced by different policy sources: {sorted(diff)}')
+            meta.setdefault('harness_source_differences', set()).update(diff)
         for f, block in rep['fields'].items():
             rows[f].extend(block['rows'])
             meta['verify'] &= block['verify_identical']
             meta['verified'] += block['verified_deals']
             meta['illegal'] += block['illegal']
-    summary = dict(meta=meta, fields={}, live_weighted={}, equal_weighted={})
+    meta['harness_source_differences'] = sorted(meta.get('harness_source_differences', ()))
+    summary = dict(meta=meta, fields={}, live_weighted={}, v9_live_weighted={}, equal_weighted={})
     for f in FIELDS:
         rs = sorted(rows[f], key=lambda r: r['seed'])
         if not rs:
@@ -60,6 +64,7 @@ def summarize(out_dir, arms):
     for a in arms[1:]:
         per = {f: summary['fields'][f]['arms'][a]['delta'] for f in summary['fields']}
         summary['live_weighted'][a] = weighted(per, LIVE_WEIGHTS)
+        summary['v9_live_weighted'][a] = weighted(per, {f: w for f, w in V9_LIVE_WEIGHTS.items() if w})
         summary['equal_weighted'][a] = weighted(per, {f: .25 for f in FIELDS})
     return summary
 
@@ -110,7 +115,8 @@ def main():
         raise SystemExit(f'{sum(c != 0 for c in codes)} shards failed')
     summary = summarize(out, args.arms)
     (out / 'summary.json').write_text(json.dumps(summary, indent=1))
-    print(json.dumps(dict(meta=summary['meta'] | dict(sources=None), live_weighted=summary['live_weighted']),
+    print(json.dumps(dict(meta=summary['meta'] | dict(sources=None), live_weighted=summary['live_weighted'],
+                          v9_live_weighted=summary['v9_live_weighted']),
                      indent=1))
 
 

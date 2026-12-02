@@ -16,6 +16,8 @@ Arms are ``v9`` (always first) and combinations joined with ``+`` of:
 * ``3b``: ThreeBetDiscipline (light 3-bets only against fish openers).
 * ``3bc<share>``: ``3b`` plus calling 4-bets with value 3-bets at price <= share.
 * ``vc<share>``: only the value-continue rule (light 3-bets kept).
+* ``3bv<chen>``: ``3b`` with value threshold Chen >= chen instead of 9 (chen <= 9 only:
+  the shadow flag marks Chen < 9 light 3-bets, a superset of what it changes).
 
 Speed-up (exact): v9 is played once per deal with transparent shadow layers that
 record whether each fix *would* change a hero decision. When no component of an
@@ -52,6 +54,9 @@ from scripts.range_profile_benchmark import StickyFish, build_hero, build_regs, 
 from scripts.v6_field_benchmark import hero_act_v5fast
 
 LIVE_WEIGHTS = {'fish5': .04, 'fish4_reg1': .48, 'fish3_reg2': .40, 'fish2_reg3': .08}
+# Measured from 2,937 live v9 hands (2026-11-30..12-02): regulars among the opponents at
+# the last table check before each hand (0 / 1 / 2 / 3+ regulars).
+V9_LIVE_WEIGHTS = {'fish5': 0., 'fish4_reg1': .178, 'fish3_reg2': .447, 'fish2_reg3': .375}
 SOURCES = ('poker/equity_policy.py', 'poker/threebet_discipline.py', 'poker/fish_preflop.py',
            'poker/large_open.py', 'poker/postflop_guards.py', 'poker/opponent_ranges.py',
            'poker/history_cfr.py', 'poker/fast_game.py', 'poker/nocode_model.py',
@@ -68,6 +73,8 @@ def parse_arm(name):
             cfg['price_cap'] = float(part[2:])
         elif part.startswith('3bc'):
             cfg['threebet'], cfg['cont'] = True, float(part[3:])
+        elif part.startswith('3bv'):
+            cfg['threebet'], cfg['value_chen'] = True, float(part[3:])
         elif part.startswith('vc'):
             cfg['cont'] = float(part[2:])
         elif part == '3b':
@@ -135,7 +142,8 @@ def build_v9(saved, book, table, cfg=None, shadow=False):
     if shadow:
         layer = ShadowThreeBet(layer)
     elif cfg['threebet'] or cfg['cont'] is not None:
-        layer = ThreeBetDiscipline(layer, restrict_light=cfg['threebet'], continue_value=cfg['cont'] is not None,
+        layer = ThreeBetDiscipline(layer, value_chen=cfg['value_chen'], restrict_light=cfg['threebet'],
+                                   continue_value=cfg['cont'] is not None,
                                    continue_price=cfg['cont'] or .40)
     layer = PostflopGuardPolicy(layer, config=RECOMMENDED_GUARD_CONFIG)
     layer = LargeOpenDefense(layer, table, z=2.0)
@@ -190,6 +198,8 @@ def play(seats, models, fish, seed, hero, tags, stacks, measured):
 def fires(cfg, guard_prices, light, cont_prices):
     if cfg['price_cap'] is not None and any(p < cfg['price_cap'] for p in guard_prices):
         return True
+    if cfg['value_chen'] > 9:
+        raise ValueError('value_chen above 9 is not covered by the shadow flag')
     if cfg['threebet'] and light:
         return True
     return cfg['cont'] is not None and any(p <= cfg['cont'] for p in cont_prices)
