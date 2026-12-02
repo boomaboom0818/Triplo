@@ -1,0 +1,23 @@
+{
+ "name": "tune-v9regs",
+ "seed": 4100000000,
+ "deals": 32768,
+ "shard_size": 4096,
+ "arms": [
+  "v9",
+  "pg0.15",
+  "pg0.2",
+  "pg0.25",
+  "pg0.3",
+  "pg0.35",
+  "3b",
+  "3bc0.4",
+  "vc0.33",
+  "vc0.4"
+ ],
+ "regs": "v9",
+ "workers": 3,
+ "verify": 8,
+ "cache": "runs/sim/playable-v64.json",
+ "measured_profiles": "runs/sim/measured-profiles.json"
+}
