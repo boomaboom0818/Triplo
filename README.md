@@ -1,10 +1,11 @@
 # Triplo multiplayer poker
 
-Bot-first six-max no-limit Hold'em research and training pipeline. Triplo v9
-combines opponent-specific ranges, trained larger-open defense and targeted
-postflop guards on the v8-fast checkpoint. It has a confirmed simulated gain
-over v8-fast; incremental live profitability is still being evaluated. The bot
-and future human model share one codebase.
+Bot-first six-max no-limit Hold'em research and training pipeline. Triplo v10
+is v9 (opponent-specific ranges, trained larger-open defense and targeted
+postflop guards on the v8-fast checkpoint) plus a price cap on the preflop
+pressure guard. Each release has a confirmed simulated gain over the previous
+one; incremental live profitability is still being evaluated. The bot and
+future human model share one codebase.
 
 ## Install and test
 
@@ -114,7 +115,28 @@ zero-sum equilibrium guarantees. No heads-up metric establishes multiplayer stre
 
 ## Deployment setups
 
-**Current release: Triplo v9** (2026-11-30). Enable all three additions on the
+**Current release: Triplo v10** (2026-12-02). v9 plus one flag:
+
+```sh
+  --guard-price-cap 0.35
+```
+
+v9's preflop pressure guard folded learned calls and raises even at cheap prices
+(live: AKo folded to a 29.5 BB call into a 90 BB pot, 88 folded 4.5 BB to win
+25.5 BB). With the cap it never turns a learned preflop continuation into a fold
+when the call costs less than 35% of the final pot; a raise it would have vetoed
+becomes a call. Paired simulation against exact v9, fresh seed, 524,288 deals per
+field, weighted by the live v9 table mix: **+10.3 BB/100 ± 1.5** (positive in every
+field). The guard fires less often live than in simulation, so expect roughly
++2 BB/100 live. Rejected alongside it, and left in the code off by default:
+`--no-limp` (-3.2 ± 1.5 on top of the cap) and `--threebet-discipline`
+(-3.4 ± 1.3). `--heads-up-guard` (plays 2-player hands instead of timing out)
+is also off. On Linux, `deploy/triplo-openpoker.service` runs v10 as a systemd
+user service through `python -m scripts.openpoker_service start --version v10`;
+`--version v9` rolls back. See [the v9 fix evaluation](docs/TRIPLO-V9-FIXES.md)
+and [the no-limp test](docs/NO-LIMP.md).
+
+**Previous release: Triplo v9** (2026-11-30). Enable all three additions on the
 v8-fast configuration below by adding:
 
 ```sh
@@ -234,8 +256,9 @@ showdowns with `scripts.range_sim_lines` and `scripts.range_fit`; `scripts.range
 compares real holdings by line with the model. `scripts.h2h_live` replays the same deals
 with a candidate in one seat against the deployed setup.
 
-Choosing quickly: run **Triplo v9** with the v8-fast baseline command and all
-three v9 flags above. Omit those three flags to roll back to **v8-fast**.
+Choosing quickly: run **Triplo v10**: the v8-fast baseline command, the three v9
+flags and `--guard-price-cap 0.35`. Omit the cap to roll back to **v9**, and the
+three v9 flags as well to roll back to **v8-fast**.
 For historical and conservative configurations, see the versioned guides above.
 Startup logs identify each active switch and the loaded checkpoint hash.
 
