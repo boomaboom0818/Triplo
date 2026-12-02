@@ -439,13 +439,29 @@ class PressureGuard:
     V2_VERSION = 'equity-pressure-v2'
     VERSIONS = (VERSION, V2_VERSION)
 
-    def __init__(self, version=VERSION):
+    def __init__(self, version=VERSION, price_cap=None):
         if version not in self.VERSIONS:
             raise ValueError('unknown history decision guard')
+        if price_cap is not None and not 0 < price_cap < 1:
+            raise ValueError('price cap must be a pot-odds share in (0, 1)')
         self.version = version
         self.equity = EquityPolicy()
+        # Opt-in (--guard-price-cap): never veto a learned preflop continuation
+        # to a fold when the call price call/(pot+call) is below this share.
+        self.price_cap = price_cap
+        self.price_capped = 0
 
     def act(self, o, proposed, fallback=None):
+        guarded = self._act(o, proposed, fallback)
+        if (self.price_cap is not None and guarded == 'fold' and proposed != 'fold'
+                and not o.street and o.call / max(1, o.pot + o.call) < self.price_cap):
+            # A cheap price: keep the learned continuation, but only as a call
+            # when it proposed a raise the guard considered over-committing.
+            self.price_capped += 1
+            return 'call' if isinstance(proposed, int) else proposed
+        return guarded
+
+    def _act(self, o, proposed, fallback=None):
         if proposed == 'fold' or not o.call or 'fold' not in o.legal:
             return proposed
         if not o.street:
