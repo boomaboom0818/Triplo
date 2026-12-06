@@ -97,7 +97,7 @@ def build_manifest(args):
     if args.version in ('v9', 'v10'):
         arguments += ['--opponent-ranges', str(book), '--postflop-guards', '--large-open-table', str(table)]
     if args.version == 'v10':
-        arguments += ['--guard-price-cap', GUARD_PRICE_CAP]
+        arguments += ['--guard-price-cap', GUARD_PRICE_CAP, '--heads-up-guard']
     release_file = release / 'release.json'
     commit = json.loads(release_file.read_text(encoding='utf-8-sig'))['commit'] if release_file.exists() else None
     hashes = {str(path): sha256(path) for path in (checkpoint, book, table if book else None) if path}
