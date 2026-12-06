@@ -207,6 +207,14 @@ def decision(snapshot, policy, public_history=(), history_complete=None, heads_u
         decision.last['no_limp'] = no_limp_detail
     if hasattr(policy, 'fallback') and profiles is not None:
         decision.last['opponent_profiles'] = {str(p): [round(b, 3), round(k, 3)] for p, (b, k) in profiles.items()}
+    range_model = getattr(getattr(policy, 'fallback', None), 'RANGE_MODEL', None)
+    if getattr(range_model, 'nonfish_only', False):
+        from poker.v11_candidates import pressure_features
+        decision.last['size_aware_ranges'] = dict(
+            strength=range_model.strength,
+            classification_ready=getattr(range_model, 'classification_ready', True),
+            evidence={str(p): pressure_features(observation, p) for p, active in enumerate(observation.active)
+                      if active and p != observation.position and p not in range_model.fish_seats})
     equity_detail = getattr(getattr(policy, 'fallback', None), 'last', None)
     if not covered and equity_detail is not None:
         decision.last['equity_fallback'] = equity_detail
@@ -256,6 +264,12 @@ def opponent_profiles(fallback, seats, pad, position):
     range_model = getattr(fallback, 'RANGE_MODEL', None)
     if hasattr(range_model, 'bind'):
         range_model.bind(names)
+    if getattr(range_model, 'nonfish_only', False):
+        ready = getattr(fallback, 'range_classification_ready', lambda: True)()
+        range_model.classification_ready = ready
+        # Without a fresh leaderboard, preserve every original range rather
+        # than accidentally treating unclassified calling stations as regulars.
+        range_model.fish_seats = set(fallback.fish_seats or ()) if ready else set(names)
     stats = getattr(fallback, 'opponent_stats', None)
     if stats is None:
         return None
@@ -338,7 +352,7 @@ async def run(args, policy, key):
     tasks = {}  # 'requeue': a delayed lobby rejoin after an --avoid-strong leave
     mode = getattr(args, 'avoid_strong', 'off')
     if mode != 'off':
-        from scripts.openpoker_strong import STRONG_BB100, StrongAvoider
+        from scripts.openpoker_strong import STRONG_BB100, MAX_AGE_SECONDS, StrongAvoider
         threshold = getattr(args, 'strong_bb100', None)
         avoider = StrongAvoider(mode, STRONG_BB100 if threshold is None else threshold,
                                 min_weak=getattr(args, 'min_weak', 0),
@@ -348,6 +362,9 @@ async def run(args, policy, key):
             # Fish are the seats the leaderboard marks weak; with no fresh field, nobody is.
             policy.fallback.fish_lookup = lambda name: bool(avoider.field) and avoider.field.is_weak(
                 name, avoider.threshold)
+            if getattr(getattr(policy.fallback, 'RANGE_MODEL', None), 'nonfish_only', False):
+                policy.fallback.range_classification_ready = lambda: (
+                    bool(avoider.field) and time.monotonic() - avoider.field_time <= MAX_AGE_SECONDS)
     try:
         await _run(args, policy, key, avoider, tasks)
     finally:
@@ -663,6 +680,9 @@ def main():
                         help='faced postflop bets needed before an opponent gets a measured calling profile')
     parser.add_argument('--opponent-ranges', type=Path,
                         help='experimental frozen public-observation range profile book; off by default')
+    parser.add_argument('--size-aware-ranges', type=float, default=None, metavar='STRENGTH',
+                        help='experimental public postflop size/raise-count range tilt for non-fish seats; '
+                             'requires --opponent-ranges and --fish-exploit; off by default')
     parser.add_argument('--postflop-guards', action='store_true',
                         help='experimental narrow postflop guards; off by default')
     parser.add_argument('--large-open-table', type=Path,
@@ -719,6 +739,11 @@ def main():
         parser.error('--fish-exploit requires --avoid-strong report or leave (it reads the leaderboard)')
     if args.guard_price_cap is not None and not 0 < args.guard_price_cap < 1:
         parser.error('--guard-price-cap must be a share in (0, 1)')
+    if args.size_aware_ranges is not None:
+        if not 0 < args.size_aware_ranges <= 1:
+            parser.error('--size-aware-ranges must be in (0, 1]')
+        if not args.opponent_ranges or not args.fish_exploit:
+            parser.error('--size-aware-ranges requires --opponent-ranges and --fish-exploit')
     if args.threebet_discipline and not args.fish_exploit:
         parser.error('--threebet-discipline requires --fish-exploit (fish are leaderboard-weak seats)')
     if args.threebet_continue is not None and (not args.threebet_discipline or not 0 < args.threebet_continue < 1):
@@ -830,7 +855,12 @@ def main():
             book = RangeProfileBook.load(args.opponent_ranges)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(f'cannot load opponent range profiles: {exc}')
-        attach(policy.fallback, ProfileRangeModel(book.profile_for, shrink=book.shrink))
+        range_model = ProfileRangeModel(book.profile_for, shrink=book.shrink)
+        if args.size_aware_ranges is not None:
+            from poker.v11_candidates import SizeAwareRangeModel
+            range_model = SizeAwareRangeModel(range_model, args.size_aware_ranges, nonfish_only=True)
+            LOG.info('Size-aware ranges: ON (strength %.2f; leaderboard-weak seats unchanged)', args.size_aware_ranges)
+        attach(policy.fallback, range_model)
         LOG.info('Experimental opponent ranges: %d frozen profiles loaded', len(book.profiles))
     if args.no_limp:
         if not isinstance(policy, history_cfr.HistoryPolicy):
